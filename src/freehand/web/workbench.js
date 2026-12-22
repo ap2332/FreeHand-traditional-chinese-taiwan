@@ -7,8 +7,13 @@
     ["skills", "Skills", "技能管理"], ["appearance", "Appearance", "外观"],
     ["health", "About", "关于"], ["compaction", "Context", "上下文"], ["shortcuts", "Shortcuts", "快捷键"]];
   const prefs = recall("freehand.appearance", { language: "en", font: "system", size: 14, density: "comfortable" });
+  if (!recall("freehand.twInitialized", false)) {
+    prefs.language = "zh-TW";
+    keep("freehand.appearance", prefs);
+    keep("freehand.twInitialized", true);
+  }
   // The active language may change after the startup preferences were loaded.
-  const tr = (en, zh) => document.documentElement.lang === "zh-CN" ? zh || en : en;
+  const tr = (en, cn) => document.documentElement.lang === "zh-TW" ? window.freehandTW(cn || en) : document.documentElement.lang === "zh-CN" ? cn || en : en;
   const label = (key) => { const s = sections.find((s) => s[0] === key); return tr(s[1], s[2]); };
   const defaultKeys = { new: "Mod+N", switcher: "Mod+K", settings: "Mod+,", sidebar: "Mod+B",
     files: "Alt+1", git: "Alt+2", terminal: "Mod+J", tasks: "Alt+4", health: "Alt+5", panel: "Mod+Alt+B" };
@@ -177,7 +182,7 @@
       status.textContent = !check ? tr("Lists models using the saved address and credentials.",
         "使用已保存的地址和凭据获取模型列表。") : tr("Saved · ", "已保存 · ") + (check.pending
         ? tr("Checking connection…", "正在检查连接…") : check.error ? discoveryMessage(check.error)
-          : check.models?.length ? tr(`${check.models.length} models found.`, `已获取 ${check.models.length} 个模型。`)
+          : check.models?.length ? tr(`${check.models.length} models found.`, `${document.documentElement.lang === "zh-TW" ? "已取得 " : "已获取 "}${check.models.length}${document.documentElement.lang === "zh-TW" ? " 個模型。" : " 个模型。"}`)
             : tr("No models listed; a model ID can still be entered manually.", "未返回模型，仍可手动填写模型 ID。"));
       if (active(node) && (rendered !== check || pending !== check?.pending)) {
         rendered = check; pending = check?.pending; changed(check);
@@ -300,11 +305,11 @@
       const mins = Math.max(0, Math.round((t * 1000 - Date.now()) / 60000)), d = Math.floor(mins / 1440);
       const h = Math.floor(mins % 1440 / 60), m = mins % 60;
       const span = d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;
-      return tr(`Resets in ${span}`, `${span} 后重置`);
+      return tr(`Resets in ${span}`, `${span}${document.documentElement.lang === "zh-TW" ? " 後重設" : " 后重置"}`);
     };
     const name = (w) => w.minutes >= 10080 ? tr("Weekly limit", "每周限额")
-      : w.minutes >= 1440 ? tr(`${Math.round(w.minutes / 1440)}-day limit`, `${Math.round(w.minutes / 1440)} 天限额`)
-        : w.minutes ? tr(`${Math.round(w.minutes / 60)}h limit`, `${Math.round(w.minutes / 60)} 小时限额`)
+      : w.minutes >= 1440 ? tr(`${Math.round(w.minutes / 1440)}-day limit`, `${Math.round(w.minutes / 1440)}${document.documentElement.lang === "zh-TW" ? " 天限額" : " 天限额"}`)
+        : w.minutes ? tr(`${Math.round(w.minutes / 60)}h limit`, `${Math.round(w.minutes / 60)}${document.documentElement.lang === "zh-TW" ? " 小時限額" : " 小时限额"}`)
           : tr("Limit", "限额");
     for (const item of items) {
       const group = el("div", "usage-limit-group"), head = el("div", "usage-limit-head");
@@ -318,17 +323,17 @@
           const ring = el("span", "ring" + (left <= 10 ? " low" : ""));
           ring.style.setProperty("--left", String(left));
           ring.setAttribute("aria-hidden", "true");
-          row.append(what, el("span", "left", tr(`${left}% left`, `剩余 ${left}%`)), ring);
+          row.append(what, el("span", "left", tr(`${left}% left`, `${document.documentElement.lang === "zh-TW" ? "剩餘 " : "剩余 "}${left}%`)), ring);
           group.append(row);
         }
       } else {
         const missing = item.state === "missing", hint = el("div", "usage-limit-hint");
         hint.append(text(missing ? tr(`${item.name} reports what is left of a plan only through the ${item.source}, `
           + "which is not installed on this computer. Install it and sign in to see your limits here.",
-          `${item.name} 只通过 ${item.source} 提供订阅的剩余额度，而这台电脑尚未安装。安装并登录后即可在这里查看。`)
+          `${item.name}${document.documentElement.lang === "zh-TW" ? " 只透過 " : " 只通过 "}${item.source}${document.documentElement.lang === "zh-TW" ? " 提供訂閱的剩餘額度，而這臺電腦尚未安裝。安裝並登入後即可在這裡檢視。" : " 提供订阅的剩余额度，而这台电脑尚未安装。安装并登录后即可在这里查看。"}`)
           : item.state === "signed_out" ? tr(`The ${item.source} is installed but not signed in.`,
-            `${item.source} 已安装但尚未登录。`)
-            : tr(`The ${item.source} could not report your limits.`, `${item.source} 未能返回额度。`)
+            `${item.source}${document.documentElement.lang === "zh-TW" ? " 已安裝但尚未登入。" : " 已安装但尚未登录。"}`)
+            : tr(`The ${item.source} could not report your limits.`, `${item.source}${document.documentElement.lang === "zh-TW" ? " 未能返回額度。" : " 未能返回额度。"}`)
               + (item.detail ? ` ${item.detail}` : "")));
         const steps = el("div", "steps");
         for (const command of missing ? [item.install, item.login] : [item.login]) {
@@ -343,9 +348,9 @@
                 + "npm programs. Nothing else is changed, and Freehand does not read Codex's sign-in. Afterwards, "
                 + `run “${item.login}” in a terminal to sign in. You can remove it later with `
                 + "“npm uninstall -g @openai/codex”.",
-              `Freehand 将在这台电脑上运行“${item.install}”：从 npm 仓库下载 OpenAI 的 Codex 命令行程序，并安装到`
+              `${document.documentElement.lang === "zh-TW" ? "Freehand 將在這臺電腦上執行「" : "Freehand 将在这台电脑上运行“"}${item.install}${document.documentElement.lang === "zh-TW" ? "」：從 npm 版本庫下載 OpenAI 的 Codex 命令列程式，並安裝到" : "”：从 npm 仓库下载 OpenAI 的 Codex 命令行程序，并安装到"}`
                 + "你的用户账号下（与其他全局 npm 程序放在一起）。不会改动其他内容，Freehand 也不会读取 Codex 的登录"
-                + `信息。安装后请在终端运行“${item.login}”登录。之后可用“npm uninstall -g @openai/codex”卸载。`),
+                + `${document.documentElement.lang === "zh-TW" ? "資訊。安裝後請在終端機執行「" : "信息。安装后请在终端运行“"}${item.login}${document.documentElement.lang === "zh-TW" ? "」登入。之後可用「npm uninstall -g @openai/codex」解除安裝。" : "”登录。之后可用“npm uninstall -g @openai/codex”卸载。"}`),
               tr("Install", "安装"));
             if (!yes) return;
             const done = await post("limits-install", { service: item.id, confirm: true });
@@ -360,7 +365,7 @@
       }
       const foot = el("p", "lede fine-print", item.state === "ok"
         ? tr(`Reported by the ${item.source} for the account it is signed in to. `,
-          `由 ${item.source} 按其登录的账号报告。`) : "");
+          `由 ${item.source}${document.documentElement.lang === "zh-TW" ? " 按其登入的帳號報告。" : " 按其登录的账号报告。"}`) : "");
       if (item.manage) {
         const link = el("a", "", tr("Manage usage ↗", "管理用量 ↗"));
         link.href = item.manage; link.target = "_blank"; link.rel = "noopener noreferrer";
@@ -388,7 +393,7 @@
       tip.style.bottom = `calc(${heights[i]}% + 12px)`;
       tip.style.transform = `translateX(${-at}%)`;                  // the first and last stay inside the card
       tip.replaceChildren(el("span", "", label), el("b", "", money(buckets[i].cost)),
-        el("span", "", tr(`${money(total)} to date`, `累计 ${money(total)}`)));
+        el("span", "", tr(`${money(total)} to date`, `${document.documentElement.lang === "zh-TW" ? "累計 " : "累计 "}${money(total)}`)));
       chart.classList.add("reading");
     };
     buckets.forEach((b, i) => {
@@ -429,7 +434,7 @@
     const middle = el("div", "middle"), centre = (big, small) => middle.replaceChildren(el("b", "", big),
       el("span", "", small));
     const whole = () => centre(money(cost), tr(`${ranked.length} model${ranked.length === 1 ? "" : "s"}`,
-      `${ranked.length} 个模型`));
+      `${ranked.length}${document.documentElement.lang === "zh-TW" ? " 個模型" : " 个模型"}`));
     // where each priced model's stretch starts and ends, as fractions of the way round
     const spans = [];
     let at = 0;
@@ -461,7 +466,7 @@
       const line = el("div", "usage-model"), what = el("div", "what"), dot = el("span", "dot");
       dot.style.background = spans[i] ? hue((spans[i][0] + spans[i][1]) / 2) : "var(--fill-strong)";
       what.append(el("b", "", shown), el("span", "", [twin ? name : "",
-        tr(`${m.count} conversation${m.count === 1 ? "" : "s"}`, `${m.count} 个会话`)].filter(Boolean).join(" · ")));
+        tr(`${m.count} conversation${m.count === 1 ? "" : "s"}`, `${m.count}${document.documentElement.lang === "zh-TW" ? " 個對話" : " 个会话"}`)].filter(Boolean).join(" · ")));
       line.append(dot, what, el("span", "share", share ? `${share}%` : ""),
         el("span", "amount", m.cost > 0 || m.priced ? money(m.cost) : tr("No price", "无价格")));
       line.title = name || "";
@@ -876,8 +881,8 @@
       const tests = { running: (s) => s.busy, failed: (s) => failed(s) && unread(s), unread, all: () => true };
       const ago = (ts) => {
         const m = Math.round(Math.max(Date.now() / 1000 - ts, 0) / 60);
-        return m < 1 ? tr("just now", "刚刚") : m < 60 ? tr(`${m} min ago`, `${m} 分钟前`)
-          : m < 1440 ? tr(`${Math.round(m / 60)} h ago`, `${Math.round(m / 60)} 小时前`)
+        return m < 1 ? tr("just now", "刚刚") : m < 60 ? tr(`${m} min ago`, `${m}${document.documentElement.lang === "zh-TW" ? " 分鐘前" : " 分钟前"}`)
+          : m < 1440 ? tr(`${Math.round(m / 60)} h ago`, `${Math.round(m / 60)}${document.documentElement.lang === "zh-TW" ? " 小時前" : " 小时前"}`)
             : tr(`${Math.round(m / 1440)} d ago`, `${Math.round(m / 1440)} 天前`);
       };
       const clock = (since) => {
@@ -909,7 +914,7 @@
         }
         drawTabs();
         toast(ids.length === 1 ? tr("Marked as reviewed", "已标为已查看")
-          : tr(`${ids.length} marked as reviewed`, `已将 ${ids.length} 个标为已查看`), [tr("Undo", "撤销"), () => {
+          : tr(`${ids.length} marked as reviewed`, `${document.documentElement.lang === "zh-TW" ? "已將 " : "已将 "}${ids.length}${document.documentElement.lang === "zh-TW" ? " 個標為已檢視" : " 个标为已查看"}`), [tr("Undo", "撤销"), () => {
           for (const [id, at] of before) unmarkSeen(id, at);
           drawSessions();
           load().catch(() => {});
@@ -968,7 +973,7 @@
         // where, with what, and how far it has got: one quiet line
         const project = s.project === "No project" ? tr("Conversation", "对话") : s.project;
         const progress = s.busy ? [s.steps ? tr(`${s.steps} steps`, `${s.steps} 步`) : "",
-          s.commands ? tr(`${s.commands} commands`, `${s.commands} 条命令`) : ""] : [];
+          s.commands ? tr(`${s.commands} commands`, `${s.commands}${document.documentElement.lang === "zh-TW" ? " 條命令" : " 条命令"}`) : ""] : [];
         sub.textContent = [project, s.branch, modelLabel(s.model), ...progress].filter(Boolean).join(" · ");
         if (s.busy) {
           // what the conversation's own live line says: its latest step's description, kept while the model
@@ -1072,7 +1077,7 @@
       if (!active(body)) return;
       const total = data.items.reduce((n, w) => n + w.bytes, 0);
       body.replaceChildren(card(tr("Space used", "已用空间"), tr(`${size(data.free)} free on this disk`,
-        `磁盘剩余 ${size(data.free)}`), value(size(total))), el("h3", "", tr("Folders", "目录")));
+        `${document.documentElement.lang === "zh-TW" ? "磁碟剩餘 " : "磁盘剩余 "}${size(data.free)}`), value(size(total))), el("h3", "", tr("Folders", "目录")));
       for (const w of data.items) {
         const owners = w.owners.map((o) => o.title || o.id);
         const files = `${w.files}${w.partial ? "+" : ""} ${tr(w.files === 1 ? "file" : "files", "个文件")}`;
@@ -1084,7 +1089,7 @@
         if (!w.owners.length) row.append(button(tr("Clean up…", "清理…"), async () => {
           const confirm = await askText(tr("Permanently remove workspace", "永久删除工作空间"), tr(`Type ${w.id} to `
             + "delete these files. This cannot be undone. Export anything important first.",
-          `输入 ${w.id} 以删除这些文件。此操作无法撤销，请先导出重要内容。`));
+          `${document.documentElement.lang === "zh-TW" ? "輸入 " : "输入 "}${w.id}${document.documentElement.lang === "zh-TW" ? " 以刪除這些檔案。此操作無法撤銷，請先匯出重要內容。" : " 以删除这些文件。此操作无法撤销，请先导出重要内容。"}`));
           if (confirm) { await post("cleanup", { id: w.id, confirm }); await open("workspaces"); }
         }, "danger"));
         body.append(row);
@@ -1152,7 +1157,7 @@
             "前 7 天"), year: tr("the same days last year", "去年同期") }[period];
           const pct = `${Math.abs(Math.round(change * 100))}%`;
           total.append(el("span", "change", change >= 0
-            ? tr(`↑ ${pct} on ${was}`, `较${was}上升 ${pct}`) : tr(`↓ ${pct} on ${was}`, `较${was}下降 ${pct}`)));
+            ? tr(`↑ ${pct} on ${was}`, `${document.documentElement.lang === "zh-TW" ? "較" : "较"}${was}上升 ${pct}`) : tr(`↓ ${pct} on ${was}`, `${document.documentElement.lang === "zh-TW" ? "較" : "较"}${was}下降 ${pct}`)));
         }
         head.append(total, periods);
         overview.append(head);
@@ -1215,7 +1220,7 @@
       for (const s of data.items) {
         const forget = button(tr("Delete…", "删除…"), async () => {
           if (!await danger(tr("Delete for good?", "永久删除？"), tr(`“${s.title || s.id}” and its history cannot `
-            + "be brought back. The files it changed stay as they are.", `“${s.title || s.id}”及其记录将无法恢复。`
+            + "be brought back. The files it changed stay as they are.", `“${s.title || s.id}${document.documentElement.lang === "zh-TW" ? "」及其記錄將無法恢復。" : "”及其记录将无法恢复。"}`
             + "它改动过的文件保持不变。"), tr("Delete", "删除"))) return;
           await post("purge", { id: s.id, confirm: s.id }); await open("trash");
         }, "danger");
@@ -1407,7 +1412,7 @@
             await loadOverview();
             data = await request("connections");
             if (active(body)) draw();
-            toast(tr(`New conversations will use ${p.name}`, `新会话将使用 ${p.name}`));
+            toast(tr(`New conversations will use ${p.name}`, `${document.documentElement.lang === "zh-TW" ? "新對話將使用 " : "新会话将使用 "}${p.name}`));
           });
           use.classList.add("reveal");
           line.append(use);
@@ -1492,7 +1497,7 @@
           const option = (value, label) => { const o = el("option", "", label); o.value = value; o.title = value;
             picker.append(o); };
           const fallback = p.default_model ? nameOf(p.default_model) : "";
-          option("", fallback ? tr(`Service default (${fallback})`, `服务默认（${fallback}）`)
+          option("", fallback ? tr(`Service default (${fallback})`, `${document.documentElement.lang === "zh-TW" ? "服務預設（" : "服务默认（"}${fallback}）`)
             : tr("Service default", "服务默认"));
           names.forEach((n) => option(n, nameOf(n)));
           option("\u0000other", tr("Other model…", "其他模型…"));
@@ -1512,7 +1517,7 @@
             data = await request("connections");
             if (active(body)) draw();
             toast(tr(`New conversations will use ${modelLabel(model)}; another can be chosen here`,
-              `新会话将使用 ${modelLabel(model)}，可在这里更换`));
+              `${document.documentElement.lang === "zh-TW" ? "新對話將使用 " : "新会话将使用 "}${modelLabel(model)}${document.documentElement.lang === "zh-TW" ? "，可在這裡更換" : "，可在这里更换"}`));
           } else toast(tr("Model saved", "模型已保存"));
         };
         picker.addEventListener("change", guard(async () => {
@@ -1586,7 +1591,7 @@
               "勾选要提供的模型 —— 最多 1000 个。");
           } else if (names.length > 1000) {
             reason = tr(`At most 1000 models; ${names.length} are ticked.`,
-              `最多 1000 个模型；已勾选 ${names.length} 个。`);
+              `${document.documentElement.lang === "zh-TW" ? "最多 1000 個模型；已勾選 " : "最多 1000 个模型；已勾选 "}${names.length}${document.documentElement.lang === "zh-TW" ? " 個。" : " 个。"}`);
           } else if (names.some((name) => name.length > 1000)) {
             reason = tr("Each model ID is at most 1000 characters.", "每个模型 ID 最多 1000 个字符。");
           } else if (JSON.stringify(names).length > 100000) {
@@ -1639,7 +1644,7 @@
           modelFilter.hidden = all.length <= 10;
           modelStatus.textContent = saved.size
             ? tr(`Saved list: ${saved.size} models — pickers use it without asking the service`,
-              `已保存列表：${saved.size} 个模型 —— 选择器无需询问服务即可使用`)
+              `${document.documentElement.lang === "zh-TW" ? "已儲存清單：" : "已保存列表："}${saved.size}${document.documentElement.lang === "zh-TW" ? " 個模型 —— 選擇器無需詢問服務即可使用" : " 个模型 —— 选择器无需询问服务即可使用"}`)
             : tr("No saved list — pickers ask the service", "没有已保存列表 —— 选择器会询问服务");
           updateSaveButton();
         };
@@ -1746,7 +1751,7 @@
         back.prepend(icon("back"));
         const name = preset.id === "chatgpt" ? "ChatGPT" : preset.id === "custom" ? "" : preset.name;
         nodes.push(back, heading(tr(`Connect ${name || "a compatible service"}`,
-          `连接 ${name || "兼容服务"}`), ...(cancel ? [cancel] : [])));
+          `${document.documentElement.lang === "zh-TW" ? "連線 " : "连接 "}${name || "兼容服务"}`), ...(cancel ? [cancel] : [])));
         const rows = [];
         const config = { ...preset.config };
         const fieldsOf = {};
@@ -1800,7 +1805,7 @@
             && p.credential?.ready);
           rows.push(card(tr("API key", "API 密钥"), known ? tr("Already on this computer; leave empty to use it.",
             "本机已有这个服务的密钥，留空即可使用。") : tr(`From your ${name || "service"} account.`,
-            `在你的 ${name || "服务"} 账户中获取。`), key));
+            `在你的 ${name || "服务"}${document.documentElement.lang === "zh-TW" ? " 帳戶中取得。" : " 账户中获取。"}`), key));
         }
         // Vertex AI: no key; requests are signed with the Google Cloud sign-in Google's own tools keep
         if (config.auth === "google") rows.push(card(tr("Google Cloud sign-in", "Google Cloud 登录"),
@@ -1821,7 +1826,7 @@
             for (const { place, spec, title, box } of places) {
               const value = box.value.trim();
               if (!new RegExp(`^(?:${spec.pattern})$`).test(value)) throw new Error(tr(`Enter ${spec.what}.`,
-                `请填写有效的${title}。`));
+                `${document.documentElement.lang === "zh-TW" ? "請填寫有效的" : "请填写有效的"}${title}。`));
               address = address.replace(`{${place}}`, value);
             }
             config.api_base = address;
@@ -1877,7 +1882,7 @@
             + "system keychain turned off, so your GitHub sign-in is kept in a file under "
             + `${signin.consent} instead of the keychain.`,
             "Freehand 运行官方 Copilot 运行时时关闭了系统钥匙串，因此你的 GitHub 登录信息会保存在 "
-            + `${signin.consent} 下的文件中，而不是钥匙串里。`));
+            + `${signin.consent}${document.documentElement.lang === "zh-TW" ? " 下的檔案中，而不是鑰匙串裡。" : " 下的文件中，而不是钥匙串里。"}`));
           ask.setAttribute("role", "group");
           ask.append(actions("", button(tr("Cancel", "取消"), () => ask.remove()),
             button(tr("Continue", "继续"), () => { ask.remove(); return signIn(then, service, true); }, "ink")));
@@ -1898,7 +1903,7 @@
               const link = el("a", "", tr("Open sign-in page", "打开登录页面"));
               link.href = signin.url; link.target = "_blank"; link.rel = "noopener noreferrer";
               notice.replaceChildren(text(signin.code
-                ? tr(`Enter code ${signin.code} on GitHub.`, `在 GitHub 上输入设备码 ${signin.code}。`)
+                ? tr(`Enter code ${signin.code} on GitHub.`, `${document.documentElement.lang === "zh-TW" ? "在 GitHub 上輸入裝置碼 " : "在 GitHub 上输入设备码 "}${signin.code}。`)
                 : tr("Finish signing in in your browser.", "请在浏览器中完成登录。")), link);
             }
             if (signin?.done) { await then(); return; }
@@ -2023,7 +2028,7 @@
               await post("connection", { id: p.id, operation: "activate" });
               await loadOverview();
               await reload(p.id);
-              toast(tr(`New conversations will use ${p.name}`, `新会话将使用 ${p.name}`));
+              toast(tr(`New conversations will use ${p.name}`, `${document.documentElement.lang === "zh-TW" ? "新對話將使用 " : "新会话将使用 "}${p.name}`));
             });
             makeDefault.classList.add("reveal");
             row.append(makeDefault);
@@ -2052,7 +2057,7 @@
         add.prepend(icon("plus"));
         add.disabled = !profile.id;
         const editor = el("div", "connection-editor");
-        const title = profile.id ? tr(`Edit ${profile.name}`, `编辑 ${profile.name}`)
+        const title = profile.id ? tr(`Edit ${profile.name}`, `${document.documentElement.lang === "zh-TW" ? "編輯 " : "编辑 "}${profile.name}`)
           : tr("New connection", "新连接");
         body.replaceChildren(heading(tr("Connections", "连接"), add), list, heading(title), editor);
         const footer = [];
@@ -2428,7 +2433,7 @@
             try {
               next[name] = JSON.parse(typed);
               if (!next[name] || Array.isArray(next[name]) || typeof next[name] !== "object") throw new Error();
-            } catch { throw new Error(tr(`${name} must be a JSON object.`, `${name} 必须是 JSON 对象。`)); }
+            } catch { throw new Error(tr(`${name} must be a JSON object.`, `${name}${document.documentElement.lang === "zh-TW" ? " 必須是 JSON 物件。" : " 必须是 JSON 对象。"}`)); }
           } else next[name] = !typed ? null : numbers.has(name) ? Number(typed) : typed;
         }
         next.model_options = Object.keys(overrides).length ? overrides : null;
@@ -2568,7 +2573,7 @@
       const px = Math.min(22, Math.max(12, Number(prefs.size) || 14));
       const sizes = [...new Set([12, 13, 14, 15, 16, 17, 18, 20, 22, px])].sort((a, b) => a - b);
       const fontSize = select(sizes.map((n) => [String(n), `${n} px`]), String(px), (v) => change("size", Number(v)));
-      const language = select([["en", "English"], ["zh", "简体中文"]], prefs.language, (v) => change("language", v));
+      const language = select([["en", "English"], ["zh", "简体中文"], ["zh-TW", "繁體中文（台灣）"]], prefs.language, (v) => change("language", v));
       font.setAttribute("aria-label", "Font"); fontSize.setAttribute("aria-label", "Font size");
       language.setAttribute("aria-label", "Language");
       body.append(el("h3", "", tr("Appearance", "外观")),
@@ -2667,13 +2672,13 @@
       }, "danger"));
       body.replaceChildren(el("h3", "", tr("Local service", "本机服务")),
         card(tr("Status", "状态"), tr(`Started ${new Date(data.started * 1000).toLocaleString()}`,
-          `启动于 ${new Date(data.started * 1000).toLocaleString()}`), value(data.busy ? tr("Working", "运行中")
+          `${document.documentElement.lang === "zh-TW" ? "啟動於 " : "启动于 "}${new Date(data.started * 1000).toLocaleString()}`), value(data.busy ? tr("Working", "运行中")
           : tr("Healthy · idle", "正常 · 空闲"))),
         card(tr("Process", "进程"), "", value(`PID ${data.pid}`)),
         card("Git", "", value(data.git ? tr("Available", "可用") : tr("Not found", "未找到"))),
         card(tr("Storage", "存储"), tr(`${size(data.ui_bytes)} of interface data · ${data.terminals} terminals`,
-          `界面数据 ${size(data.ui_bytes)} · ${data.terminals} 个终端`), value(tr(`${size(data.disk_free)} free`,
-          `剩余 ${size(data.disk_free)}`))),
+          `${document.documentElement.lang === "zh-TW" ? "介面資料 " : "界面数据 "}${size(data.ui_bytes)} · ${data.terminals}${document.documentElement.lang === "zh-TW" ? " 個終端機" : " 个终端"}`), value(tr(`${size(data.disk_free)} free`,
+          `${document.documentElement.lang === "zh-TW" ? "剩餘 " : "剩余 "}${size(data.disk_free)}`))),
         config,
         ...(draftError ? [text(draftError, "lede warn")] : []),
         el("h3", "", tr("Help", "帮助")), ...help);
@@ -2702,7 +2707,7 @@
     }
   }, true);
   function applyAppearance() {
-    document.documentElement.lang = prefs.language === "zh" ? "zh-CN" : "en";
+    document.documentElement.lang = prefs.language === "zh-TW" ? "zh-TW" : prefs.language === "zh" ? "zh-CN" : "en";
     document.documentElement.dataset.density = prefs.density;
     document.documentElement.dataset.font = prefs.font;
     document.documentElement.style.setProperty("--user-font-size", `${prefs.size || 14}px`);

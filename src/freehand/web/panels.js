@@ -2,8 +2,7 @@
 // These are the person's actions: none runs a model or adds a tool to its context.
 (() => {
   const T = window.FreehandTerminal;
-  const zh = () => document.documentElement.lang === "zh-CN";
-  const tr = (en, cn) => (zh() && cn ? cn : en);
+  const tr = (en, cn) => document.documentElement.lang === "zh-TW" ? window.freehandTW(cn || en) : document.documentElement.lang === "zh-CN" ? cn || en : en;
   let summary = null, summaryFor = "", summaryReq = 0, scripts = [], scriptsFor = "";
   let scriptsRevision = 0;
 
@@ -56,10 +55,10 @@
     const row = document.querySelector(".workspace-overview .overview-changes");
     if (!row) return;
     const count = view.changes?.files.length || 0;
-    row.querySelector(".overview-hint").textContent = count ? tr(plural(count, "file"), `${count} 个文件`) : "";
+    row.querySelector(".overview-hint").textContent = count ? tr(plural(count, "file"), `${count}${document.documentElement.lang === "zh-TW" ? " 個檔案" : " 个文件"}`) : "";
     const label = view.changes?.label;
     row.title = tr(`What the files changed ${since(label)}`,
-      label ? `自“${label}”以来的文件改动` : "自上一条消息以来的文件改动");
+      label ? `自“${label}${document.documentElement.lang === "zh-TW" ? "」以來的檔案改動" : "”以来的文件改动"}` : "自上一条消息以来的文件改动");
   }
   addEventListener("freehand-changes", drawChangeCount);
   // The editor chosen in Settings, by name and, for VS Code, by its own blue mark.
@@ -75,7 +74,7 @@
       svg.innerHTML = FILE_ICONS.symbols.vscode;
       glyph = svg;
     }
-    return overviewRow(name ? tr(`Open in ${name}`, `在 ${name} 中打开`) : tr("Open in editor", "在编辑器中打开"),
+    return overviewRow(name ? tr(`Open in ${name}`, `在 ${name}${document.documentElement.lang === "zh-TW" ? " 中開啟" : " 中打开"}`) : tr("Open in editor", "在编辑器中打开"),
       () => guard(() => window.freehandWorkbench.editor("."))(), glyph, "", "overview-editor");
   }
   // Everything is in this one list, short as it is; the web preview is a tab of the side panel.
@@ -115,14 +114,14 @@
     const s = summary || {};
     const to = s.push_to || s.upstream || (s.remote ? `${s.remote}/${s.branch}` : "");
     return {
-      commit: tr(`Commit all ${s.changes} changed files on ${s.branch}`, `提交 ${s.branch} 上全部 ${s.changes} 个改动文件`),
-      "commit-push": tr(`Commit all changes and push to ${to}`, `提交全部改动并推送到 ${to}`),
+      commit: tr(`Commit all ${s.changes} changed files on ${s.branch}`, `提交 ${s.branch} 上全部 ${s.changes}${document.documentElement.lang === "zh-TW" ? " 個改動檔案" : " 个改动文件"}`),
+      "commit-push": tr(`Commit all changes and push to ${to}`, `${document.documentElement.lang === "zh-TW" ? "提交全部改動並推送到 " : "提交全部改动并推送到 "}${to}`),
       "commit-push-pr": tr(`Commit, push to ${to} and open a pull request into ${s.default}`,
-        `提交、推送到 ${to}，并向 ${s.default} 发起 PR`),
-      push: tr(`Push ${s.ahead} commits to ${to}`, `推送 ${s.ahead} 个提交到 ${to}`),
-      "push-pr": tr(`Push and open a pull request into ${s.default}`, `推送并向 ${s.default} 发起 PR`),
-      pr: tr(`Open a pull request into ${s.default}`, `向 ${s.default} 发起 PR`),
-      pull: tr(`Pull ${s.behind} commits from ${to}`, `从 ${to} 拉取 ${s.behind} 个提交`),
+        `提交、推送到 ${to}${document.documentElement.lang === "zh-TW" ? "，並向 " : "，并向 "}${s.default}${document.documentElement.lang === "zh-TW" ? " 發起 PR" : " 发起 PR"}`),
+      push: tr(`Push ${s.ahead} commits to ${to}`, `推送 ${s.ahead}${document.documentElement.lang === "zh-TW" ? " 個提交到 " : " 个提交到 "}${to}`),
+      "push-pr": tr(`Push and open a pull request into ${s.default}`, `${document.documentElement.lang === "zh-TW" ? "推送並向 " : "推送并向 "}${s.default}${document.documentElement.lang === "zh-TW" ? " 發起 PR" : " 发起 PR"}`),
+      pr: tr(`Open a pull request into ${s.default}`, `向 ${s.default}${document.documentElement.lang === "zh-TW" ? " 發起 PR" : " 发起 PR"}`),
+      pull: tr(`Pull ${s.behind} commits from ${to}`, `${document.documentElement.lang === "zh-TW" ? "從 " : "从 "}${to} 拉取 ${s.behind}${document.documentElement.lang === "zh-TW" ? " 個提交" : " 个提交"}`),
       "view-pr": s.pr?.url || "",
     }[action] || "";
   }
@@ -172,7 +171,7 @@
     } else if (action === "commit-push") {
       const message = await commitMessage(); if (!message) return;
       if (!await sure(tr("Commit and push?", "提交并推送？"), tr(`All changes are committed on ${s.branch} and `
-        + `pushed to ${to}.`, `全部改动将提交到 ${s.branch} 并推送到 ${to}。`), tr("Commit & push", "提交并推送"))) return;
+        + `pushed to ${to}.`, `${document.documentElement.lang === "zh-TW" ? "全部改動將提交到 " : "全部改动将提交到 "}${s.branch}${document.documentElement.lang === "zh-TW" ? " 並推送到 " : " 并推送到 "}${to}。`), tr("Commit & push", "提交并推送"))) return;
       result = await post("git", { action: "commit-push", message, confirm: true, expect });
       toast(tr("Committed and pushed", "已提交并推送"));
     } else if (action === "commit-push-pr" || action === "push-pr" || action === "pr") {
@@ -181,7 +180,7 @@
       const how = s.gh ? tr("with the GitHub CLI (gh)", "使用 GitHub CLI（gh）")
         : tr("on the repository's web page, where you write it", "在仓库网页上，由你填写");
       if (!await sure(tr("Open a pull request?", "发起 PR？"), tr(`${s.branch} is pushed to ${s.remote} and a pull `
-        + `request into ${s.default} is opened ${how}.`, `${s.branch} 将推送到 ${s.remote}，并${how}向 ${s.default} `
+        + `request into ${s.default} is opened ${how}.`, `${s.branch}${document.documentElement.lang === "zh-TW" ? " 將推送到 " : " 将推送到 "}${s.remote}${document.documentElement.lang === "zh-TW" ? "，並" : "，并"}${how}向 ${s.default} `
         + "发起 PR。"), tr("Continue", "继续"))) return;
       result = await post("git", { action: "create-pr", message, confirm: true, expect });
       if (result.url) openUrl(result.url);
@@ -189,11 +188,11 @@
         "已打开 PR 页面"));
     } else if (action === "push") {
       if (!await sure(tr("Push?", "推送？"), tr(`${s.ahead} commits on ${s.branch} go to ${to}.`,
-        `${s.branch} 上的 ${s.ahead} 个提交将推送到 ${to}。`), tr("Push", "推送"))) return;
+        `${s.branch} 上的 ${s.ahead}${document.documentElement.lang === "zh-TW" ? " 個提交將推送到 " : " 个提交将推送到 "}${to}。`), tr("Push", "推送"))) return;
       result = await post("git", { action: "push-auto", confirm: true, expect });
       toast(tr("Pushed", "已推送"));
     } else if (action === "pull") {
-      if (!await sure(tr("Pull?", "拉取？"), tr(`Fast-forward ${s.branch} to ${to}.`, `将 ${s.branch} 快进到 ${to}。`),
+      if (!await sure(tr("Pull?", "拉取？"), tr(`Fast-forward ${s.branch} to ${to}.`, `${document.documentElement.lang === "zh-TW" ? "將 " : "将 "}${s.branch}${document.documentElement.lang === "zh-TW" ? " 快進到 " : " 快进到 "}${to}。`),
         tr("Pull", "拉取"))) return;
       result = await post("git", { action: "pull", confirm: true });
       toast(tr("Pulled", "已拉取"));
@@ -202,10 +201,10 @@
     } else if (action === "merge-back") {
       const main = summary.main;
       if (!await sure(tr("Merge into the main folder?", "合并回主目录？"), tr(`The commits of ${s.branch} are merged `
-        + `into the branch checked out in ${short(main)}. A merge that conflicts is undone.`, `${s.branch} 的提交将合并到 `
-        + `${short(main)} 当前检出的分支。若有冲突，将撤销合并。`), tr("Merge", "合并"))) return;
+        + `into the branch checked out in ${short(main)}. A merge that conflicts is undone.`, `${s.branch}${document.documentElement.lang === "zh-TW" ? " 的提交將合併到 " : " 的提交将合并到 "}`
+        + `${short(main)}${document.documentElement.lang === "zh-TW" ? " 目前檢出的分支。若有衝突，將撤銷合併。" : " 当前检出的分支。若有冲突，将撤销合并。"}`), tr("Merge", "合并"))) return;
       result = await post("git", { action: "merge-back", confirm: true });
-      toast(tr(`Merged into ${result.into}`, `已合并到 ${result.into}`));
+      toast(tr(`Merged into ${result.into}`, `${document.documentElement.lang === "zh-TW" ? "已合併到 " : "已合并到 "}${result.into}`));
     }
     await refresh();
     return result;
@@ -294,8 +293,8 @@
     branchChip.replaceChildren(icon("gitbranch"), el("span", "", label), icon("down"));
     branchChip.classList.toggle("worktree", Boolean(next || s.worktree));
     branchChip.title = next ? tr(`The conversation starts in a new folder on branch ${next.branch}, from `
-      + `${next.base || s.branch}`, `会话将在新目录中开始，分支 ${next.branch}，基于 ${next.base || s.branch}`)
-      : s.worktree ? tr(`A worktree of ${short(s.main)}`, `${short(s.main)} 的工作树`)
+      + `${next.base || s.branch}`, `${document.documentElement.lang === "zh-TW" ? "對話將在新目錄中開始，分支 " : "会话将在新目录中开始，分支 "}${next.branch}${document.documentElement.lang === "zh-TW" ? "，基於 " : "，基于 "}${next.base || s.branch}`)
+      : s.worktree ? tr(`A worktree of ${short(s.main)}`, `${short(s.main)}${document.documentElement.lang === "zh-TW" ? " 的工作樹" : " 的工作树"}`)
         : tr("The branch the work is on", "当前工作所在分支");
   }
   const suggestBranch = () => {
@@ -306,7 +305,7 @@
   async function chooseWorktree(base) {
     const branch = await askText(tr("New worktree", "新工作树"), tr(`The conversation gets a folder of its own on a new `
       + `branch from ${base}, so it can work beside others without touching your checkout. Name the branch:`,
-    `会话将获得独立目录，基于 ${base} 新建分支，可与其他会话并行而不影响当前检出。分支名：`), suggestBranch(),
+    `${document.documentElement.lang === "zh-TW" ? "對話將獲得獨立目錄，基於 " : "会话将获得独立目录，基于 "}${base}${document.documentElement.lang === "zh-TW" ? " 新增分支，可與其他對話並行而不影響目前檢出。分支名：" : " 新建分支，可与其他会话并行而不影响当前检出。分支名："}`), suggestBranch(),
     { action: tr("Use worktree", "使用工作树") });
     if (!branch) return;
     view.nextWorktree = { branch: branch.trim(), base };
@@ -347,7 +346,7 @@
       const q = search.value.trim().toLowerCase();
       list.replaceChildren();
       for (const name of branches.filter((b) => b.toLowerCase().includes(q))) {
-        const b = button("", "", switching ? tr(`Switch to ${name}`, `切换到 ${name}`) : name);
+        const b = button("", "", switching ? tr(`Switch to ${name}`, `${document.documentElement.lang === "zh-TW" ? "切換到 " : "切换到 "}${name}`) : name);
         b.title = name;
         b.tabIndex = -1;
         b.setAttribute("role", "menuitem");
@@ -403,7 +402,7 @@
         tr("Where the conversation works", "会话工作位置"),
         [`${view.nextWorktree ? "" : "✓ "}${tr("Local", "本地")} · ${s.branch || "HEAD"}`, () => {
           view.nextWorktree = null; drawBranch(); }],
-        [tr(`New worktree from ${s.branch || "HEAD"}…`, `基于 ${s.branch || "HEAD"} 新建工作树…`),
+        [tr(`New worktree from ${s.branch || "HEAD"}…`, `${document.documentElement.lang === "zh-TW" ? "基於 " : "基于 "}${s.branch || "HEAD"}${document.documentElement.lang === "zh-TW" ? " 新增工作樹…" : " 新建工作树…"}`),
           () => guard(chooseWorktree)(s.branch || "HEAD")],
         ...(others.length ? ["-", tr("New worktree from another branch", "基于其他分支新建工作树")] : []),
       ], others, guard(chooseWorktree));
@@ -413,13 +412,13 @@
       `${tr("On", "当前")} ${s.branch || "HEAD"}${s.changes ? ` · ${s.changes} ${tr("changed", "个改动")}` : ""}`,
     ], others, guard(async (branch) => {
       await post("git", { action: "switch", branch });
-      toast(tr(`On ${branch}`, `已切换到 ${branch}`));
+      toast(tr(`On ${branch}`, `${document.documentElement.lang === "zh-TW" ? "已切換到 " : "已切换到 "}${branch}`));
       await refresh();
     }), [
       "-",
       [tr("New branch…", "新建分支…"), () => guard(async () => {
         const name = await askText(tr("New branch", "新建分支"), tr(`From ${s.branch || "HEAD"}; your changes come along.`,
-          `基于 ${s.branch || "HEAD"}；未提交的改动会一起带过去。`), suggestBranch(), { action: tr("Create", "创建") });
+          `${document.documentElement.lang === "zh-TW" ? "基於 " : "基于 "}${s.branch || "HEAD"}${document.documentElement.lang === "zh-TW" ? "；未提交的改動會一起帶過去。" : "；未提交的改动会一起带过去。"}`), suggestBranch(), { action: tr("Create", "创建") });
         if (!name) return;
         await post("git", { action: "branch", branch: name.trim() }); await refresh();
       })()],

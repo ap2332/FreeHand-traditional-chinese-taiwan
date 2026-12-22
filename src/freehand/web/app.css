@@ -1841,3 +1841,5 @@ dialog.settings .connections-panel .connection-model-row .wb-field input { width
     width: 0; flex: 1; min-width: 0;
   }
 }
+
+:root:lang(zh-TW) #head h1.archived::after { content: "已封存"; }
