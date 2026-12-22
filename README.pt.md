@@ -18,4 +18,4 @@ Altere o idioma em Configurações → Aparência → Idioma. O código e as men
 
 Inclui conteúdo gerado por IA. Verifique as exigências de atribuição.
 
-[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](thirdpartynotice.md) · [MIT-0 / 0BSD](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](THIRD_PARTY_NOTICES.md#microsoft-freehand) · [MIT-0 / 0BSD](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

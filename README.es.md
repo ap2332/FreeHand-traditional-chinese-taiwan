@@ -18,4 +18,4 @@ Cambia el idioma en Ajustes → Apariencia → Idioma. El código y los mensajes
 
 Incluye contenido generado por IA. Pueden aplicarse requisitos de atribución.
 
-[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](thirdpartynotice.md) · [MIT-0 / 0BSD](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](THIRD_PARTY_NOTICES.md#microsoft-freehand) · [MIT-0 / 0BSD](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

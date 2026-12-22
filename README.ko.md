@@ -18,4 +18,4 @@ FreeHand의 비공식 중국어 번체(대만) 버전입니다.
 
 AI 생성 콘텐츠가 포함됩니다. 타사 저작자 표시 조건을 확인하세요.
 
-[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](thirdpartynotice.md) · [MIT-0 / 0BSD](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](THIRD_PARTY_NOTICES.md#microsoft-freehand) · [MIT-0 / 0BSD](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

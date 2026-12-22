@@ -18,4 +18,4 @@ Changez la langue dans Paramètres → Apparence → Langue. Le code et les mess
 
 Contient du contenu généré par IA. Vérifiez les obligations d’attribution.
 
-[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](thirdpartynotice.md) · [MIT-0 / 0BSD](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](THIRD_PARTY_NOTICES.md#microsoft-freehand) · [MIT-0 / 0BSD](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

@@ -18,4 +18,4 @@ FreeHand の非公式繁体字中国語（台湾）版です。
 
 AI 生成コンテンツを含みます。第三者の表示義務をご確認ください。
 
-[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](thirdpartynotice.md) · [MIT-0 / 0BSD](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](THIRD_PARTY_NOTICES.md#microsoft-freehand) · [MIT-0 / 0BSD](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

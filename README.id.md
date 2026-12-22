@@ -18,4 +18,4 @@ Ubah bahasa melalui Pengaturan → Tampilan → Bahasa. Kode dan pesan tetap dal
 
 Memuat konten buatan AI. Periksa ketentuan atribusi pihak ketiga.
 
-[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](thirdpartynotice.md) · [MIT-0 / 0BSD](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](THIRD_PARTY_NOTICES.md#microsoft-freehand) · [MIT-0 / 0BSD](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
