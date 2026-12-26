@@ -4,9 +4,16 @@
 
 Antarmuka FreeHand tidak resmi dalam bahasa Mandarin tradisional Taiwan.
 
-Ubah bahasa melalui Pengaturan → Tampilan → Bahasa. Kode dan pesan tetap dalam bahasa asli.
+Antarmuka desktop dan web menggunakan bahasa Tionghoa tradisional secara bawaan. Ubah bahasa melalui Pengaturan → Tampilan → Bahasa. Kode, pesan, dan keluaran terminal tetap dalam bahasa asli.
 
 ## Windows · [English](README.md) / [繁體中文](README.zh-TW.md)
+
+1. Tutup FreeHand 0.1.6.
+2. Cadangkan folder web yang tercantum di bawah.
+3. Ekstrak lima berkas dari folder web dalam arsip rilis ke folder web yang terpasang.
+4. Buka kembali FreeHand.
+
+Pulihkan cadangan untuk menghapus tambalan. Pembaruan dari proyek asal dapat menimpa berkas tersebut.
 
 [FreeHand zh-TW 0.1.7](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/v0.1.7)
 

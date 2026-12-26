@@ -4,9 +4,16 @@
 
 Interface não oficial do FreeHand em chinês tradicional de Taiwan.
 
-Altere o idioma em Configurações → Aparência → Idioma. O código e as mensagens permanecem intactos.
+As interfaces de desktop e web usam chinês tradicional por padrão. Altere o idioma em Configurações → Aparência → Idioma. O código, as mensagens e a saída do terminal permanecem no idioma original.
 
 ## Windows · [English](README.md) / [繁體中文](README.zh-TW.md)
+
+1. Feche o FreeHand 0.1.6.
+2. Faça uma cópia de segurança da pasta web indicada abaixo.
+3. Extraia os cinco arquivos da pasta web do pacote da versão para a pasta web instalada.
+4. Abra o FreeHand novamente.
+
+Restaure a cópia de segurança para remover a correção. Uma atualização do projeto original pode sobrescrever esses arquivos.
 
 [FreeHand zh-TW 0.1.7](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/v0.1.7)
 
