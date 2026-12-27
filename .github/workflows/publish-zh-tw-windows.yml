@@ -1,0 +1,93 @@
+name: Build Taiwan Windows installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: taiwan-windows-installer-release
+  cancel-in-progress: false
+jobs:
+  windows:
+    if: github.repository == 'ap2332/FreeHand-traditional-chinese-taiwan' && github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    env:
+      UV_PYTHON: '3.12'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify source matches the existing localization release
+        run: |
+          test "$(git rev-parse zh-tw-v0.2.0^{commit})" = 4d87f88cdbf38f20912e0f11d312a716a3c620ad
+          git diff --exit-code zh-tw-v0.2.0 HEAD -- src desktop pyproject.toml uv.lock LICENSE.md LICENSE-mit-0.md LICENSE-0bsd.md THIRD_PARTY_NOTICES.md
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: uv sync --locked --extra dev
+      - run: npm ci
+        working-directory: desktop
+      - run: npm run test:build-deps
+        working-directory: desktop
+      - run: npm run test:updates
+        working-directory: desktop
+      - name: Build self-contained CLI and x64 NSIS installer
+        working-directory: desktop
+        run: |
+          npm run bundle:cli
+          cp ../LICENSE.md ../LICENSE-mit-0.md ../LICENSE-0bsd.md ../THIRD_PARTY_NOTICES.md runtime/freehand/
+          unset CSC_LINK CSC_KEY_PASSWORD
+          npx --no-install electron-builder --win nsis --x64 --publish never \
+            '--config.nsis.artifactName=Freehand-Setup-${version}.${ext}' \
+            --config.extraMetadata.freehandUpdateChannel=preview \
+            --config.extraMetadata.freehandMacSigned=false
+      - name: Test the installed executable and localized resources
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: ./.github/scripts/windows_zh_tw_installer.ps1
+      - name: Name and verify delivery files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path zh-tw-windows | Out-Null
+          $name = 'FreeHand-zh-TW-0.2.0-windows-x64-setup.exe'
+          Copy-Item desktop/dist/Freehand-Setup-0.2.0.exe "zh-tw-windows/$name"
+          $hash = (Get-FileHash -Algorithm SHA256 "zh-tw-windows/$name").Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content -Encoding utf8NoBOM zh-tw-windows/SHA256SUMS-windows.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: zh-tw-windows
+          path: zh-tw-windows/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: zh-tw-windows-smoke
+          path: ${{ runner.temp }}/windows-installer.png
+          if-no-files-found: error
+  publish:
+    needs: windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: zh-tw-windows
+          path: release-assets
+      - name: Verify tested bytes and attach to existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: release-assets
+        run: |
+          sha256sum --check SHA256SUMS-windows.txt
+          gh release upload zh-tw-v0.2.0 \
+            FreeHand-zh-TW-0.2.0-windows-x64-setup.exe SHA256SUMS-windows.txt \
+            --repo ap2332/FreeHand-traditional-chinese-taiwan
