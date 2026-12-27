@@ -6,12 +6,8 @@
     ["usage", "Usage", "用量"], ["trash", "Trash", "废纸篓"],
     ["skills", "Skills", "技能管理"], ["appearance", "Appearance", "外观"],
     ["health", "About", "关于"], ["compaction", "Context", "上下文"], ["shortcuts", "Shortcuts", "快捷键"]];
-  const prefs = recall("freehand.appearance", { language: "en", font: "system", size: 14, density: "comfortable" });
-  if (!recall("freehand.twInitialized", false)) {
-    prefs.language = "zh-TW";
-    keep("freehand.appearance", prefs);
-    keep("freehand.twInitialized", true);
-  }
+  const prefs = { language: "zh-TW", font: "system", size: 14, density: "comfortable",
+    ...recall("freehand.appearance", {}) };
   // The active language may change after the startup preferences were loaded.
   const tr = (en, cn) => document.documentElement.lang === "zh-TW" ? window.freehandTW(cn || en) : document.documentElement.lang === "zh-CN" ? cn || en : en;
   const label = (key) => { const s = sections.find((s) => s[0] === key); return tr(s[1], s[2]); };
@@ -537,7 +533,9 @@
             select1(item);
             if (f.directory) { folder = f.path; await load(); } else previewFile(sid, f.path);
           }, f.directory ? "file-name folder" : "file-name");
-          name.replaceChildren(icon(f.directory ? "folder" : "file"), el("span", "", f.name));
+          name.replaceChildren(el("span", "", f.name));
+          // the same coloured mark a file has where a reply or a tab names it
+          if (f.directory) name.prepend(icon("folder")); else name.insertAdjacentHTML("afterbegin", fileIcon(f.name));
           name.title = f.path;
           name.addEventListener("contextmenu", (event) => { event.preventDefault(); rowMenu(name, item, f); });
           const more = el("button", "icon row-more");
@@ -631,7 +629,13 @@
     async git(body, sid) {
       const data = await request("git", {}, sid);
       if (!active(body)) return;
-      const content = el("div", "git-content"), tabs = el("div", "wb-tabs");
+      if (data.repo === false) {                      // nothing went wrong and nothing would change on a second try
+        body.replaceChildren(panelEmpty("gitbranch", tr("Not a Git repository", "不是 Git 仓库"), tr(
+          "This conversation's folder is not inside a Git repository, so there are no changes or history to show.",
+          "此会话的文件夹不在 Git 仓库内，因此没有可显示的改动或历史。")));
+        return;
+      }
+      const content = el("div", "git-content"), tabs = el("div", "wb-tabs git-tabs");
       const refresh = () => open("git");
       const op = async (action, extra = {}) => {
         const result = await post("git", { action, ...extra }, sid);
@@ -702,8 +706,10 @@
             });
             const name = button("", () => show(f, false), "file-name");
             const code = `${f.index}${f.worktree}`.trim() || "M";
-            name.replaceChildren(el("span", `git-st st-${code[0] === "?" ? "U" : code[0]}`, code), el("span", "",
-              f.path));
+            const fresh = code[0] === "?";           // git's own "??" says nothing to a person; U as editors have it
+            const state = el("span", `git-st st-${fresh ? "U" : code[0]}`, fresh ? "U" : code);
+            if (fresh) state.title = tr("Untracked", "未跟踪");
+            name.replaceChildren(state, el("span", "", f.path));
             const line = row(check, name);
             if (f.unchecked) {
               line.title = tr("A content filter this repository configures was not run, so this file may not have "
@@ -717,6 +723,8 @@
           if (!data.files.length) list.append(panelEmpty("checkCircle", tr("Nothing to commit", "没有可提交的内容"),
             tr("Working tree clean", "工作区干净")));
           const message = field("Commit message");
+          message.wrap.classList.add("git-message");
+          message.input.placeholder = "Commit message";
           message.input.value = commitDrafts.get(data.root) || "";
           message.input.addEventListener("input", () => commitDrafts.set(data.root, message.input.value));
           const selectedPaths = () => {
@@ -731,8 +739,8 @@
                 await op("discard", { paths, confirm: true });
             }, "danger"));
           content.replaceChildren(list, selection, detail);
-          if (data.files.length) content.append(message.wrap,
-            button("Commit staged", async () => {
+          if (data.files.length) {
+            const commit = button("Commit staged", async () => {
               if (await confirmDialog("Commit staged files?", "Git hooks and signing run as configured. "
                 + "Only the index is committed.", "Commit")) {
                 const said = message.input.value;
@@ -740,7 +748,13 @@
                 try { await op("commit", { message: said }); }
                 catch (err) { commitDrafts.set(data.root, said); throw err; }
               }
-            }));
+            });
+            // the panel's one main action, once there is something for it to act on
+            commit.classList.toggle("ink", data.files.some((f) => f.index !== " " && f.index !== "?"));
+            const line = row(message.wrap, commit);
+            line.classList.add("git-commit");
+            content.append(line);
+          }
           if (data.files.some((f) => `${f.index}${f.worktree}`.includes("U")
             || ["AA", "DD"].includes(`${f.index}${f.worktree}`))) {
             content.append(text("Resolve conflicting files in your editor, then stage."));
@@ -1874,7 +1888,17 @@
       };
       // SDK startup can take time on first use; keep polling until the device code is ready.
       const signIn = async (then, service = "chatgpt", agreed = false) => {
-        let { signin } = await api("/api/login", agreed ? { service, allow_plaintext: true } : { service });
+        let signin;
+        body.querySelector(".signin-notice")?.remove();       // one failure shown, however often it is tried
+        try {
+          ({ signin } = await api("/api/login", agreed ? { service, allow_plaintext: true } : { service }));
+        } catch (error) {
+          const notice = el("div", "card signin-notice", "");
+          notice.append(text(error.message, "wb-error"));
+          notice.setAttribute("role", "alert");
+          if (active(body)) body.prepend(notice);
+          return;
+        }
         if (signin?.consent) {
           // Copilot's runtime runs with its keychain off: the person agrees to a credential file before any device
           // code is issued, instead of authorizing on GitHub and being refused afterwards.
@@ -1891,7 +1915,7 @@
           return;
         }
         let opened = false;
-        const notice = el("div", "card", tr("Starting sign-in…", "正在启动登录…"));
+        const notice = el("div", "card signin-notice", tr("Starting sign-in…", "正在启动登录…"));
         notice.setAttribute("role", "status");
         body.prepend(notice);
         try {
@@ -1906,13 +1930,16 @@
                 ? tr(`Enter code ${signin.code} on GitHub.`, `${document.documentElement.lang === "zh-TW" ? "在 GitHub 上輸入裝置碼 " : "在 GitHub 上输入设备码 "}${signin.code}。`)
                 : tr("Finish signing in in your browser.", "请在浏览器中完成登录。")), link);
             }
-            if (signin?.done) { await then(); return; }
+            if (signin?.done) { await then(); notice.remove(); return; }
             await new Promise((r) => setTimeout(r, 1500));
             const next = await api(withCwd("/api/settings")).catch(() => null);
             if (next?.signin) signin = next.signin;
           }
           if (active(body)) throw new Error(tr("Sign-in timed out. Try again.", "登录超时，请重试。"));
-        } finally { notice.remove(); }
+        } catch (error) {
+          if (active(body)) notice.replaceChildren(text(error.message, "wb-error"));
+          notice.setAttribute("role", "alert");
+        }
       };
       draw();
     },
@@ -2566,7 +2593,10 @@
       // the theme is kept by the server (every page and window shares it); the rest below is this browser's
       const themeNow = ["light", "dark"].includes(document.documentElement.dataset.theme)
         ? document.documentElement.dataset.theme : "system";
-      const change = (key, v) => { prefs[key] = v; keep("freehand.appearance", prefs); applyAppearance(); };
+      const change = (key, v) => {
+        prefs[key] = v; keep("freehand.appearance", prefs); applyAppearance();
+        if (key === "language") open("appearance");
+      };
       const font = select([["system", tr("System", "系统")], ["serif", tr("Serif", "衬线")],
         ["mono", tr("Monospace", "等宽")]], prefs.font, (v) => change("font", v));
       // a size to pick from a list, as in the system's own settings, not a number to type and check
@@ -2576,7 +2606,7 @@
       const language = select([["en", "English"], ["zh", "简体中文"], ["zh-TW", "繁體中文（台灣）"]], prefs.language, (v) => change("language", v));
       font.setAttribute("aria-label", "Font"); fontSize.setAttribute("aria-label", "Font size");
       language.setAttribute("aria-label", "Language");
-      body.append(el("h3", "", tr("Appearance", "外观")),
+      body.append(el("h3", "", tr("Theme and spacing", "主题与间距")),    // the page itself is "Appearance"
         card(tr("Theme", "主题"), tr("System follows your computer's light or dark setting",
           "“系统”跟随电脑的浅色或深色设置"), seg([["system", tr("System", "系统"), "monitor"],
           ["light", tr("Light", "浅色"), "sun"], ["dark", tr("Dark", "深色"), "moon"]], themeNow, async (choice) => {

@@ -16,7 +16,7 @@
     ["This running service cannot queue a separate turn. Your message has not been sent. "
       + "Wait for running tasks to finish, then restart the local service; reloading the window is not enough."]:
       "当前本地服务不支持排队到下一轮，消息尚未发送。请等待正在运行的任务结束后重启本地服务；仅刷新窗口不够。",
-    "Confirm Undo": "确认回退", "Confirm": "确认", "Revert file changes": "同时回退文件改动",
+    "Confirm undo": "确认回退", "Confirm": "确认", "Revert file changes": "同时回退文件改动",
     "The conversation will go back to before this message.": "对话将回退到这条消息发送之前。",
     "No file changes to revert.": "没有需要回退的文件改动。",
     "No saved file checkpoint for this message.": "这条消息没有保存文件检查点，仅回退对话。",
@@ -34,7 +34,7 @@
     "Search": "搜索", "Filter sessions": "筛选会话", "Navigation": "导航",
     "More actions…": "更多操作…", "Export…": "导出…", "Loading changes…": "正在加载改动…",
     "Archived conversations": "已归档会话", "Search in the sidebar": "在侧栏中搜索",
-    "Welcome to Freehand": "欢迎使用 Freehand", "Give the model a freehand.": "让模型放手去做。",
+    "Connect a model to start": "连接模型即可开始", "Give the model a freehand.": "让模型放手去做。",
     "Your model. Your files. Room to get things done.": "用你选择的模型，在你的文件里，把想法变成成果。",
     "Local file": "本地文件", "Attached files": "附件",
     "Add images or files (or paste, or drop them here)": "添加图片或文件（也可以粘贴或拖入）",
@@ -77,6 +77,8 @@
     "Delete permanently…": "永久删除…", "Trash is empty.": "废纸篓为空。", "No managed workspaces yet.": "暂无托管工作空间。",
     "This month": "本月", "Last 7 days": "最近 7 天", "All time": "全部时间", "Protocol": "协议",
     "Default model": "默认模型", "Custom API endpoint": "自定义 API 地址", "API key environment variable": "API 密钥变量名",
+    "Persistent": "持续推理",
+    "Persistent can run for up to 24 hours and may cost more.": "持续推理最长可运行 24 小时，费用可能更高。",
     "Reasoning effort": "推理强度", "Shell timeout (seconds)": "终端命令超时（秒）",
     "Retry wait cap (seconds, optional)": "累计重试等待上限（秒，可选）", "Save defaults": "保存默认配置",
     "HTTP request retries": "HTTP 请求重试次数", "Stream reconnect retries": "流中断重试次数",
@@ -128,7 +130,19 @@
     "One loop, one bash tool, and a transcript the model edits itself.": "一个循环，一个 bash 工具，一份模型自己编辑的记录。",
     "Work in": "工作于",
     "Keys and commands": "快捷键与命令",
-    "Revert this file…": "还原此文件…",
+    "Revert this file…": "还原此文件…", "Revert entire file": "还原整个文件", "Put them back": "找回改动",
+    "The model will be notified with your next message.": "你发送下一条消息时，模型会得知这次操作。",
+    "The checkpoint changed. Review the latest changes and try again.": "检查点已更新，请查看最新改动后重试。",
+    "The files could not be restored: The selected files changed. Review the latest changes and try again.":
+      "无法还原：所选文件已更改，请查看最新改动后重试。",
+    "This file recovery is no longer available.": "这次文件恢复已失效。",
+    "Delete file": "删除文件", "Restore file": "恢复文件", "Undo restore": "撤销恢复",
+    "This file was added after your last message. Deleting it removes all manual edits too.":
+      "此文件是在你发送上一条消息后新增的。删除文件也会丢弃你手动做的所有修改。",
+    "This restores the file as it was before your last message.": "文件将恢复到你发送上一条消息之前的状态。",
+    ["This replaces the entire file with the version from before your last message. "
+      + "Any later manual edits will be lost."]:
+      "整个文件将还原到你发送上一条消息之前的状态，之后的手动修改也会丢失。",
     "The diff is long; only its beginning is shown.": "差异较长，仅显示开头部分。",
     "Copy the file's path": "复制文件路径",
     "Use": "使用",
@@ -154,6 +168,15 @@
     "Export as a web page": "导出为网页",
     "Export as Markdown": "导出为 Markdown",
     "Add a project…": "添加项目…",
+    "Additional folders…": "额外文件夹…", "Additional folders": "额外文件夹",
+    "Add a folder…": "添加文件夹…", "Add a folder": "添加文件夹", "Remove folder": "移除文件夹",
+    "Open a project to manage additional folders.": "打开项目以管理额外文件夹。",
+    "No additional folders.": "没有额外文件夹。",
+    "Choose a folder to remove it from @ completion.": "选择要从 @ 补全中移除的文件夹。",
+    "Include files from this folder in @ completion.": "在 @ 补全中包含此文件夹中的文件。",
+    "add a folder to @ file completion": "将文件夹添加到 @ 文件补全",
+    "remove an additional folder from @ file completion": "从 @ 文件补全中移除额外文件夹",
+    "Additional folder added": "已添加额外文件夹", "Additional folder removed": "已移除额外文件夹",
     "What the files changed": "文件改动",
     "Undo those changes": "撤销这些改动",
     "Go back to an earlier message": "回到更早的消息",
@@ -201,11 +224,14 @@
     "Back to latest ↓": "回到最新 ↓",
     "What should the model do?": "希望模型做些什么？",
     "Message to the model": "发给模型的消息",
-    "Model and reasoning effort": "模型与推理强度",
+    "Model and reasoning effort": "模型与推理强度", "(next turn)": "（下一轮）",
     "Attach images or files": "附加图片或文件",
     "Session menu": "会话菜单",
     "Rename (Enter or F2)": "重命名（Enter 或 F2）",
     "Find in this conversation": "在此会话中查找",
+    "Search scope: Conversation": "搜索范围：对话",
+    "Search scope: Include agent work": "搜索范围：包含执行过程",
+    "Include agent work": "包含执行过程", "Search agent work →": "搜索执行过程 →",
     "Appearance & keys": "外观与快捷键",
     "Connections": "连接与参数",
     "Usage": "用量",
@@ -240,6 +266,7 @@
   };
   // strings with a number or a name in them
   const patterns = [
+    [/^(\d+) of (\d+)$/, "$1 / $2"],
     [new RegExp("^(?:The files could not be restored: )?Cannot restore files: nested Git repository at "
       + "([\\s\\S]+)\\. The checkpoint does not contain its files or history\\. "
       + "No files were changed; checkpoints were kept\\. "
@@ -349,10 +376,10 @@
     "Use your ChatGPT plan": "使用你的 ChatGPT 订阅", "Paste an OpenAI API key": "粘贴 OpenAI API 密钥",
     "Billed to your API account": "按你的 API 账户计费", "Paste an Anthropic API key": "粘贴 Anthropic API 密钥",
     "Claude models": "Claude 系列模型", "Other providers": "其他服务商", "More services": "更多服务", "API key": "API 密钥",
-    "Pick the service you have an account with to start.": "选择一个你有账户的服务开始。",
+    "Pick the service you have an account with.": "选择你已有账户的服务。",
     "Freehand talks to the service directly, with your own account or key.":
       "Freehand 直接连接服务，使用你自己的账户或密钥。",
-    "DeepSeek, OpenRouter, Gemini, Kimi, Qwen…": "DeepSeek、OpenRouter、Gemini、Kimi、通义千问…",
+    "DeepSeek, Gemini, Kimi…": "DeepSeek、Gemini、Kimi…",
     "Do you trust the files in this folder?": "你信任这个文件夹里的文件吗？",
     "Yes, I trust this folder": "是，我信任这个文件夹", "No": "否",
     "Its AGENTS.md and project skills are loaded": "会加载其中的 AGENTS.md 和项目技能",
@@ -393,6 +420,11 @@
   });
   patterns.push(
     [/^(\d+) files? restored$/, "已恢复 $1 个文件"], [/^Reverted (\d+) files?$/, "已还原 $1 个文件"],
+    [/^Delete “(.+)”\?$/, "删除“$1”？"], [/^Restore “(.+)”\?$/, "恢复“$1”？"], [/^Revert “(.+)”\?$/, "还原“$1”？"],
+    [/^Reverted “(.+)”$/, "已还原“$1”"], [/^Deleted “(.+)”$/, "已删除“$1”"], [/^Restored “(.+)”$/, "已恢复“$1”"],
+    [/^(\d+) files? put back$/, "已找回 $1 个文件的改动"],
+    [/^The files could not be restored: Cannot restore (.+): a folder is in the way\. No files were changed\.$/,
+      "无法还原“$1”：此路径已有文件夹。未改动任何文件。"],
     [/^Model: (.+), for this new session$/, "模型：$1，用于这个新会话"],
     [/^Model: (.+), from your next message$/, "模型：$1，从下一条消息起生效"],
     [/^“(.+)” is done$/, "“$1”已完成"],
@@ -424,6 +456,14 @@
     "Apply progress updates to": "进度汇报应用于",
     "Brief updates before tools, at key findings and when work goes quiet. On by default.":
       "在调用工具前、有重要发现或持续未汇报时简短更新。默认开启。",
+    "Asked": "已提问", "Answered": "已回答", "Sent to the conversation": "已发送至对话",
+    "Skip": "跳过", "Waiting for your answer": "等待你的回答", "Something else…": "其他回答…",
+    "Questions for you": "待回答问题",
+    "Type your answer…": "输入你的回答…", "Send answer": "发送回答", "Send answers": "发送回答",
+    "Previous question": "上一题", "Go to next question": "下一题", "Next": "下一题", "Skip all": "全部跳过",
+    "Hide question": "收起问题", "Waiting for your answer.": "正在等待你的回答。",
+    "Still working. Answer when you can.": "任务仍在进行，随时可以回答。",
+    "Answer to continue from here.": "回答后将继续此任务。",
     "Next question": "下一问建议", "Enable next-question suggestions?": "开启下一问建议？",
     "Enable suggestions": "开启建议", "Next-question suggestions saved": "下一问建议设置已保存",
     "Apply next-question suggestions to": "下一问建议应用于", "Suggested next message": "下一条消息建议",
@@ -451,6 +491,7 @@
       "来自 MCP 服务器的工具。模型通过 bash 中的 freehand mcp 使用它们。",
     "Instructions you keep for particular kinds of task, read by the model when one matches.":
       "为特定任务准备的说明，任务匹配时模型会读取。",
+    "Shared personal skills (read-only)": "共享的个人技能（只读）",
     "What your conversations cost, estimated from the tokens they used.": "根据用量估算的会话花费。",
     "Folders Freehand made so a conversation could work apart from your checkout.":
       "Freehand 为会话单独创建的工作目录，与你的检出互不干扰。",
@@ -498,7 +539,7 @@
     "Preview a local site": "预览本地网站", "Open a terminal": "打开终端",
     "Load again": "重新加载", "Open in your browser": "在浏览器中打开", "As wide as the panel": "与面板同宽",
     "As wide as a phone": "手机宽度", "Development server URL": "开发服务器地址",
-    "Nothing to commit": "没有可提交的内容", "Git actions": "Git 操作",
+    "Nothing to commit": "没有可提交的内容", "now": "刚刚", "Git actions": "Git 操作",
     "Close (Esc)": "关闭（Esc）", "Show": "显示", "Sort by": "排序",
     "View options and actions": "显示选项与操作", "Folder actions": "文件夹操作", "Filter this folder": "筛选当前文件夹",
   });
@@ -1496,9 +1537,190 @@
   "配置": "設定",
   "本地": "本機"
 }));
+  for (const [source, target] of Object.entries({
+    "Ollama（本地）": "Ollama（本機）",
+    "LM Studio（本地）": "LM Studio（本機）",
+    "可用模型": "可用模型",
+    "更多操作…": "更多操作…",
+    "连接模型即可开始": "連接模型即可開始",
+    "附件": "附件",
+    "通用": "一般",
+    "密度": "密度",
+    "技能": "技能",
+    "取消": "取消",
+    "移除": "移除",
+    "Git": "Git",
+    "更多…": "更多…",
+    "最近修改": "最近修改",
+    "分支": "分支",
+    "拉取": "拉取",
+    "推送": "推送",
+    "移除…": "移除…",
+    "清屏": "清除畫面",
+    "桌面": "桌面",
+    "全部": "全部",
+    "停止": "停止",
+    "清理…": "清理…",
+    "本月": "本月",
+    "最近 7 天": "最近 7 天",
+    "持续推理": "持續推理",
+    "持续推理最长可运行 24 小时，费用可能更高。": "持續推理最長可執行 24 小時，費用可能更高。",
+    "你的指令": "你的指令",
+    "深色": "深色",
+    "通知": "通知",
+    "完整": "完整",
+    "模型": "模型",
+    "已停止": "已停止",
+    "今天": "今天",
+    "昨天": "昨天",
+    "此前 7 天": "此前 7 天",
+    "更早": "更早",
+    "还原整个文件": "還原整個檔案",
+    "找回改动": "找回改動",
+    "你发送下一条消息时，模型会得知这次操作。": "你傳送下一則訊息時，模型會得知這次操作。",
+    "检查点已更新，请查看最新改动后重试。": "檢查點已更新，請檢視最新改動後再試一次。",
+    "无法还原：所选文件已更改，请查看最新改动后重试。": "無法還原：所選檔案已變更，請檢視最新改動後再試一次。",
+    "这次文件恢复已失效。": "這次檔案還原已失效。",
+    "删除文件": "刪除檔案",
+    "恢复文件": "還原檔案",
+    "撤销恢复": "復原還原操作",
+    "此文件是在你发送上一条消息后新增的。删除文件也会丢弃你手动做的所有修改。": "此檔案是在你傳送上一則訊息後新增的。刪除檔案也會捨棄你手動進行的所有修改。",
+    "文件将恢复到你发送上一条消息之前的状态。": "檔案將還原至你傳送上一則訊息前的狀態。",
+    "整个文件将还原到你发送上一条消息之前的状态，之后的手动修改也会丢失。": "整個檔案將還原至你傳送上一則訊息前的狀態，之後的手動修改也會遺失。",
+    "使用": "使用",
+    "额外文件夹…": "額外資料夾…",
+    "额外文件夹": "額外資料夾",
+    "添加文件夹…": "新增資料夾…",
+    "添加文件夹": "新增資料夾",
+    "移除文件夹": "移除資料夾",
+    "打开项目以管理额外文件夹。": "開啟專案以管理額外資料夾。",
+    "没有额外文件夹。": "沒有額外資料夾。",
+    "选择要从 @ 补全中移除的文件夹。": "選擇要從 @ 自動完成中移除的資料夾。",
+    "在 @ 补全中包含此文件夹中的文件。": "在 @ 自動完成中包含此資料夾內的檔案。",
+    "将文件夹添加到 @ 文件补全": "將資料夾新增至 @ 檔案自動完成",
+    "从 @ 文件补全中移除额外文件夹": "從 @ 檔案自動完成中移除額外資料夾",
+    "已添加额外文件夹": "已新增額外資料夾",
+    "已移除额外文件夹": "已移除額外資料夾",
+    "放大": "放大",
+    "原始大小": "原始大小",
+    "正在停止…": "正在停止…",
+    "工作中": "工作中",
+    "已完成": "已完成",
+    "回到最新 ↓": "回到最新 ↓",
+    "（下一轮）": "（下一輪）",
+    "搜索范围：对话": "搜尋範圍：對話",
+    "搜索范围：包含执行过程": "搜尋範圍：包含執行過程",
+    "包含执行过程": "包含執行過程",
+    "搜索执行过程 →": "搜尋執行過程 →",
+    "用量": "用量",
+    "新增": "新增",
+    "修改": "修改",
+    "操作": "操作",
+    "高": "高",
+    "中": "中",
+    "低": "低",
+    "最低": "最低",
+    "最高": "最高",
+    "上下文": "上下文",
+    "停止（Esc）": "停止（Esc）",
+    "收藏": "收藏",
+    "全部模型": "所有模型",
+    "正文": "正文",
+    "Claude 系列模型": "Claude 系列模型",
+    "选择你已有账户的服务。": "選擇你已有帳戶的服務。",
+    "DeepSeek、Gemini、Kimi…": "DeepSeek、Gemini、Kimi…",
+    "否": "否",
+    "工具": "工具",
+    "已提问": "已提問",
+    "已回答": "已回答",
+    "已发送至对话": "已傳送至對話",
+    "跳过": "略過",
+    "等待你的回答": "等待你的回答",
+    "其他回答…": "其他回答…",
+    "待回答问题": "待回答問題",
+    "输入你的回答…": "輸入你的回答…",
+    "发送回答": "傳送回答",
+    "上一题": "上一題",
+    "下一题": "下一題",
+    "全部跳过": "全部略過",
+    "收起问题": "收起問題",
+    "正在等待你的回答。": "正在等待你的回答。",
+    "任务仍在进行，随时可以回答。": "工作仍在進行，可隨時回答。",
+    "回答后将继续此任务。": "回答後將繼續這項工作。",
+    "共享的个人技能（只读）": "共用的個人技能（唯讀）",
+    "更改…": "變更…",
+    "命令或地址": "指令或位址",
+    "Git 操作": "Git 操作",
+    "排序": "排序",
+    "$1 / $2": "$1 / $2",
+    "已工作 $1": "已工作 $1",
+    "删除“$1”？": "刪除「$1」？",
+    "恢复“$1”？": "還原「$1」？",
+    "还原“$1”？": "還原「$1」？",
+    "已还原“$1”": "已還原「$1」",
+    "已删除“$1”": "已刪除「$1」",
+    "已恢复“$1”": "已還原「$1」",
+    "已找回 $1 个文件的改动": "已找回 $1 個檔案的改動",
+    "无法还原“$1”：此路径已有文件夹。未改动任何文件。": "無法還原「$1」：此路徑已有資料夾。未變更任何檔案。",
+    "加入收藏（$1）": "加入收藏（$1）",
+    "取消收藏（$1）": "取消收藏（$1）",
+    "移除 $1？": "移除 $1？",
+    "已移除 $1": "已移除 $1"
+  })) tw.set(source, target);
+  for (const [source, target] of Object.entries({
+    "Git 操作…": "Git 操作…",
+    "已提交": "已提交",
+    "使用 GitHub CLI（gh）": "使用 GitHub CLI（gh）",
+    "推送？": "推送？",
+    "已推送": "已推送",
+    "拉取？": "拉取？",
+    "已拉取": "已拉取",
+    "已退出": "已結束",
+    "管理用量 ↗": "管理用量 ↗",
+    "未知模型": "未知模型",
+    "不是 Git 仓库": "不是 Git 版本庫",
+    "此会话的文件夹不在 Git 仓库内，因此没有可显示的改动或历史。": "此對話的資料夾不在 Git 版本庫內，因此沒有可顯示的改動或歷史紀錄。",
+    "已同步": "已同步",
+    "未跟踪": "未追蹤",
+    "7 天": "7 天",
+    "本年": "今年",
+    "上月同期": "上月同期",
+    "前 7 天": "前 7 天",
+    "去年同期": "去年同期",
+    "按模型": "依模型",
+    "保留最近（tokens）": "保留近期（tokens）",
+    "保留最近": "保留近期",
+    "返回模型": "返回模型",
+    "可以使用": "可使用",
+    "其他模型…": "其他模型…",
+    "模型 ID": "模型 ID",
+    "模型回答前思考的深度。": "模型回答前思考的深度。",
+    "地址": "位址",
+    "部署名": "部署名稱",
+    "取消修改": "取消修改",
+    "仅用于 Chat Completions，例如 {\"temperature\": 0.7}；不作用于 Responses 或 Anthropic。": "僅適用於 Chat Completions，例如 {\"temperature\": 0.7}；不適用於 Responses 或 Anthropic。",
+    "你的技能": "你的技能",
+    "主题与间距": "佈景主題與間距",
+    "文字": "文字",
+    "更新": "更新",
+    "有效": "有效",
+    "可用": "可用",
+    "未找到": "找不到"
+  })) tw.set(source, target);
   window.freehandTW = text => tw.get(text) ?? text;
+  Object.assign(zh, { "Theme and spacing": "主题与间距", "Not a Git repository": "不是 Git 仓库",
+    "Untracked": "未跟踪", "Current": "当前", "Question": "问题" });
+  patterns.push(
+    [/^This conversation now uses (.+) on (.+)$/, "此会话现在使用 $2 的 $1"],
+    [/^(.+) on (.+), from the next turn$/, "从下一轮开始使用 $2 的 $1"],
+    [/^archived · (.+)$/, "已归档 · $1"],
+  );
+  tw.set("问题", "問題");
+  tw.set("此会话现在使用 $2 的 $1", "此對話目前使用 $2 的 $1");
+  tw.set("从下一轮开始使用 $2 的 $1", "從下一輪開始使用 $2 的 $1");
+  tw.set("已归档 · $1", "已封存 · $1");
   const originals = new WeakMap();
-  let previous = "en", language = "en", scheduled = false;
+  let language = "en", scheduled = false;
   // the conversation itself is never translated, only the chrome around it (the welcome page, the folded work's
   // summaries, the footers of replies)
   const excluded = "#log .say,#log .you,#log .step,code,pre,.math,textarea,.file-name,.commit-row,"
@@ -1509,12 +1731,14 @@
   function update() {
     scheduled = false;
     for (const root of document.querySelectorAll(roots)) {
+      // A closed drawer keeps its previews mounted. Opening it updates the header and schedules another pass.
+      if (root.id === "drawer" && root.hidden) continue;
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) {
         const node = walker.currentNode;
         if (node.parentElement?.closest(excluded)) continue;
         let source = originals.get(node) || node.nodeValue;
-        if (node.nodeValue !== source && node.nodeValue !== translate(source) && node.nodeValue !== translate(source, previous)) source = node.nodeValue;
+        if (node.nodeValue !== source && node.nodeValue !== translate(source) && node.nodeValue !== translate(source, "zh") && node.nodeValue !== translate(source, "zh-TW")) source = node.nodeValue;
         const translated = translate(source);
         if (!translated) continue;
         originals.set(node, source);
@@ -1524,11 +1748,12 @@
       for (const node of root.querySelectorAll("[placeholder],[aria-label],[title]")) {
         if (node.closest(excluded) && !node.matches("#input,#title")) continue;
         for (const key of ["placeholder", "aria-label", "title"]) {
+          if (key === "title" && node.hasAttribute("data-i18n-raw-title")) continue;
           const originalKey = "data-i18n-" + key;
           const now = node.getAttribute(key);
           let original = node.getAttribute(originalKey) || now;
           // set anew by the page since (a tooltip that says what is current): that is the original now
-          if (now !== null && now !== original && now !== translate(original) && now !== translate(original, previous)) original = now;
+          if (now !== null && now !== original && now !== translate(original) && now !== translate(original, "zh") && now !== translate(original, "zh-TW")) original = now;
           // a tooltip with a key in it ("Hide the sidebar (⌘B)") is found by pattern, as text is
           const to = original === null ? null : translate(original);
           if (!to) { if (node.hasAttribute(originalKey)) node.removeAttribute(originalKey); continue; }
@@ -1543,9 +1768,6 @@
   });
   observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   window.freehandLanguage = (value) => {
-    if (language !== value && language !== "en") {
-      previous = language;
-    }
     language = value;
     document.documentElement.lang = value === "zh-TW" ? "zh-TW" : value === "zh" ? "zh-CN" : "en";
     update();

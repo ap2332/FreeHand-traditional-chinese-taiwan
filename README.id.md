@@ -4,18 +4,18 @@
 
 Antarmuka FreeHand tidak resmi dalam bahasa Mandarin tradisional Taiwan.
 
-Antarmuka desktop dan web menggunakan bahasa Tionghoa tradisional secara bawaan. Ubah bahasa melalui Pengaturan → Tampilan → Bahasa. Kode, pesan, dan keluaran terminal tetap dalam bahasa asli.
+Profil desktop dan web baru menggunakan bahasa Tionghoa tradisional. Profil yang ada mempertahankan bahasa yang dipilih. Ubah bahasa melalui Pengaturan → Tampilan → Bahasa. Kode, pesan, dan keluaran terminal tetap dalam bahasa asli.
 
 ## Windows · [English](README.md) / [繁體中文](README.zh-TW.md)
 
-1. Tutup FreeHand 0.1.6.
+1. Tutup FreeHand 0.2.0.
 2. Cadangkan folder web yang tercantum di bawah.
 3. Ekstrak lima berkas dari folder web dalam arsip rilis ke folder web yang terpasang.
 4. Buka kembali FreeHand.
 
 Pulihkan cadangan untuk menghapus tambalan. Pembaruan dari proyek asal dapat menimpa berkas tersebut.
 
-[FreeHand zh-TW 0.1.7](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/v0.1.7)
+[FreeHand zh-TW 0.2.0](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-v0.2.0)
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 
@@ -25,4 +25,4 @@ Pulihkan cadangan untuk menghapus tambalan. Pembaruan dari proyek asal dapat men
 
 Memuat konten buatan AI. Periksa ketentuan atribusi pihak ketiga.
 
-[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](THIRD_PARTY_NOTICES.md#microsoft-freehand) · [MIT-0 / 0BSD](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](THIRD_PARTY_NOTICES.md#microsoft-freehand) · [MIT-0 / 0BSD](LICENSE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

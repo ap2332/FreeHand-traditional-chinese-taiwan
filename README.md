@@ -4,18 +4,19 @@
 
 This project supplies an unofficial Traditional Chinese (Taiwan) interface for the FreeHand AI coding assistant.
 
-The desktop and web interfaces start in Traditional Chinese. Switch languages in Settings → Appearance → Language. Your code, messages and terminal output stay in their original language.
+New desktop and web profiles use Traditional Chinese. Existing profiles keep their selected language. Switch languages in Settings → Appearance → Language. Your code, messages and terminal output stay in their original language.
 
 ## Windows installation
 
-1. Close FreeHand 0.1.6.
-2. Make a backup of the web folder at the path below.
-3. Extract the five files from the web folder in the release archive into the installed web folder.
-4. Open FreeHand again.
+1. Install the official FreeHand 0.2.0 preview.
+2. Close FreeHand.
+3. Make a backup of the web folder at the path below.
+4. Extract the five files from the web folder in the release archive into the installed web folder.
+5. Open FreeHand again.
 
-To remove the patch, restore the backup. An upstream update can overwrite these files.
+Use this package only with FreeHand 0.2.0. To remove the patch, restore the backup. An upstream update can overwrite these files.
 
-[FreeHand zh-TW 0.1.7](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/v0.1.7)
+[FreeHand zh-TW 0.2.0](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-v0.2.0)
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 
@@ -25,4 +26,4 @@ To remove the patch, restore the backup. An upstream update can overwrite these 
 
 This project includes AI-generated content. Third-party attribution requirements may apply.
 
-[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](THIRD_PARTY_NOTICES.md#microsoft-freehand) · [MIT-0 / 0BSD](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](THIRD_PARTY_NOTICES.md#microsoft-freehand) · [MIT-0 / 0BSD](LICENSE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

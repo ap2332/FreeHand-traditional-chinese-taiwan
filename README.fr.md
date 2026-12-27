@@ -4,18 +4,18 @@
 
 Interface non officielle de FreeHand en chinois traditionnel de Taïwan.
 
-Les interfaces de bureau et web utilisent le chinois traditionnel par défaut. Changez la langue dans Paramètres → Apparence → Langue. Le code, les messages et les sorties du terminal restent dans leur langue d’origine.
+Les nouveaux profils de bureau et web utilisent le chinois traditionnel. Les profils existants conservent la langue sélectionnée. Changez la langue dans Paramètres → Apparence → Langue. Le code, les messages et les sorties du terminal restent dans leur langue d’origine.
 
 ## Windows · [English](README.md) / [繁體中文](README.zh-TW.md)
 
-1. Fermez FreeHand 0.1.6.
+1. Fermez FreeHand 0.2.0.
 2. Sauvegardez le dossier web indiqué ci-dessous.
 3. Extrayez les cinq fichiers du dossier web de l’archive de la version dans le dossier web installé.
 4. Rouvrez FreeHand.
 
 Pour supprimer le correctif, restaurez la sauvegarde. Une mise à jour du projet d’origine peut écraser ces fichiers.
 
-[FreeHand zh-TW 0.1.7](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/v0.1.7)
+[FreeHand zh-TW 0.2.0](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-v0.2.0)
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 
@@ -25,4 +25,4 @@ Pour supprimer le correctif, restaurez la sauvegarde. Une mise à jour du projet
 
 Contient du contenu généré par IA. Vérifiez les obligations d’attribution.
 
-[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](THIRD_PARTY_NOTICES.md#microsoft-freehand) · [MIT-0 / 0BSD](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](THIRD_PARTY_NOTICES.md#microsoft-freehand) · [MIT-0 / 0BSD](LICENSE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
