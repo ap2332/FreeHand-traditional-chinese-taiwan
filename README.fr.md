@@ -4,18 +4,22 @@
 
 Interface non officielle de FreeHand en chinois traditionnel de Taïwan.
 
+La version officielle 0.2.2 en préversion inclut déjà le chinois traditionnel. Ce fork améliore la terminologie taïwanaise, utilise zh-TW par défaut et conserve les 16 langues.
+
 Les nouveaux profils de bureau et web utilisent le chinois traditionnel. Les profils existants conservent la langue sélectionnée. Changez la langue dans Paramètres → Apparence → Langue. Le code, les messages et les sorties du terminal restent dans leur langue d’origine.
 
 ## Windows · [English](README.md) / [繁體中文](README.zh-TW.md)
 
-1. Fermez FreeHand 0.2.0.
+1. Fermez FreeHand 0.2.2.
 2. Sauvegardez le dossier web indiqué ci-dessous.
-3. Extrayez les cinq fichiers du dossier web de l’archive de la version dans le dossier web installé.
+3. Extrayez les fichiers du dossier web de l’archive de la version dans le dossier web installé.
 4. Rouvrez FreeHand.
 
 Pour supprimer le correctif, restaurez la sauvegarde. Une mise à jour du projet d’origine peut écraser ces fichiers.
 
-[FreeHand zh-TW 0.2.0](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-v0.2.0)
+[FreeHand zh-TW 0.2.2](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-v0.2.2)
+
+[Programme d’installation Windows x64](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2-windows-x64-setup.exe) · [ZIP Windows x64 sans installation](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2-windows-x64-portable.zip) · [Correctif d’interface ZIP](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2.zip)
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 

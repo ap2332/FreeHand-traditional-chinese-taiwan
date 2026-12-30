@@ -1,12 +1,48 @@
-name: Build Taiwan Windows installer
+name: Verify and publish Taiwan FreeHand preview
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-zh-tw-windows.yml']
 permissions:
   contents: read
 concurrency:
-  group: taiwan-windows-installer-release
+  group: taiwan-interface-release
   cancel-in-progress: false
 jobs:
+  ui:
+    if: github.repository == 'ap2332/FreeHand-traditional-chinese-taiwan' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: uv sync --locked --extra dev --python 3.12
+      - name: Check catalogs and syntax
+        run: |
+          python scripts/web_locales.py check
+          for f in src/freehand/web/*.js; do node --check "$f"; done
+          uv run --no-sync pyflakes tests/test_web_zh_tw.py tests/test_web_languages.py scripts/package-zh-tw.py
+      - name: Test language switching and new UI
+        env:
+          FREEHAND_CHROME_NO_SANDBOX: '1'
+        run: |
+          uv run --no-sync pytest -q --require-browser tests/test_web_zh_tw.py tests/test_web_languages.py tests/test_web_locales.py
+          uv run --no-sync pytest -q --require-browser tests/test_web_user_input.py tests/test_web_model_picker_groups.py tests/test_web_daily.py tests/test_web_file_revert.py -k 'question or search or moves_to_another or confirm_whole_file'
+      - name: Package verified interface overlay
+        run: |
+          uv run --no-sync python scripts/package-zh-tw.py
+          (cd dist-zh-tw && sha256sum --check SHA256SUMS.txt)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: zh-tw-overlay
+          path: dist-zh-tw/
+          if-no-files-found: error
   windows:
     if: github.repository == 'ap2332/FreeHand-traditional-chinese-taiwan' && github.ref == 'refs/heads/main'
     runs-on: windows-2025
@@ -17,16 +53,17 @@ jobs:
     env:
       UV_PYTHON: '3.12'
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify source matches the existing localization release
+      - name: Verify source and version
         run: |
-          test "$(git rev-parse zh-tw-v0.2.0^{commit})" = 4d87f88cdbf38f20912e0f11d312a716a3c620ad
-          git diff --exit-code zh-tw-v0.2.0 HEAD -- src desktop pyproject.toml uv.lock LICENSE.md LICENSE-mit-0.md LICENSE-0bsd.md THIRD_PARTY_NOTICES.md
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+          git merge-base --is-ancestor 3650ace04a9d71e786bea5e60e77171f7be65fb5 HEAD
+          grep -F '0.2.2' src/freehand/__init__.py
+          test "$(node -p 'require("./desktop/package.json").version')" = '0.2.2'
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
           cache: npm
@@ -48,46 +85,88 @@ jobs:
             '--config.nsis.artifactName=Freehand-Setup-${version}.${ext}' \
             --config.extraMetadata.freehandUpdateChannel=preview \
             --config.extraMetadata.freehandMacSigned=false
-      - name: Test the installed executable and localized resources
+      - name: Verify installation, launch, reinstall and uninstall
         shell: pwsh
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: ./.github/scripts/windows_zh_tw_installer.ps1
-      - name: Name and verify delivery files
+      - name: Smoke-test and package the no-install build
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
+          $built = Resolve-Path desktop/dist/win-unpacked
+          $env:FREEHAND_HOME = Join-Path $env:RUNNER_TEMP "Portable Smoke $([guid]::NewGuid())"
+          $env:FREEHAND_DESKTOP_SMOKE = '1'
+          $env:FREEHAND_DESKTOP_SHOT = Join-Path $env:RUNNER_TEMP 'windows-portable.png'
+          $cli = Join-Path $built 'resources/freehand/freehand.exe'
+          $shown = & $cli --version
+          if ($LASTEXITCODE -ne 0 -or $shown -ne 'freehand 0.2.2') { throw "Unexpected CLI version: $shown" }
+          $app = Start-Process (Join-Path $built 'Freehand.exe') -PassThru
+          if (!$app.WaitForExit(120000)) { $app.Kill($true); throw 'Portable launch timed out' }
+          if ($app.ExitCode -ne 0 -or (Get-Item $env:FREEHAND_DESKTOP_SHOT).Length -lt 1024) { throw 'Portable launch failed' }
           New-Item -ItemType Directory -Path zh-tw-windows | Out-Null
-          $name = 'FreeHand-zh-TW-0.2.0-windows-x64-setup.exe'
-          Copy-Item desktop/dist/Freehand-Setup-0.2.0.exe "zh-tw-windows/$name"
-          $hash = (Get-FileHash -Algorithm SHA256 "zh-tw-windows/$name").Hash.ToLowerInvariant()
-          "$hash  $name" | Set-Content -Encoding utf8NoBOM zh-tw-windows/SHA256SUMS-windows.txt
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+          $setup = 'FreeHand-zh-TW-0.2.2-windows-x64-setup.exe'
+          $zip = 'FreeHand-zh-TW-0.2.2-windows-x64-portable.zip'
+          Copy-Item desktop/dist/Freehand-Setup-0.2.2.exe "zh-tw-windows/$setup"
+          [IO.Compression.ZipFile]::CreateFromDirectory($built.Path, (Join-Path (Resolve-Path zh-tw-windows).Path $zip))
+          $verification = Join-Path $env:RUNNER_TEMP "FreeHandZipCheck $([guid]::NewGuid())"
+          Expand-Archive "zh-tw-windows/$zip" $verification
+          $sourceFiles = @(Get-ChildItem $built -Recurse -File -Force)
+          $extractedFiles = @(Get-ChildItem $verification -Recurse -File -Force)
+          if ($sourceFiles.Count -ne $extractedFiles.Count) { throw 'ZIP file count differs from the verified build' }
+          foreach ($file in $sourceFiles) {
+            $relative = [IO.Path]::GetRelativePath($built.Path, $file.FullName)
+            if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne
+                (Get-FileHash -LiteralPath (Join-Path $verification $relative)).Hash) { throw "ZIP verification failed: $relative" }
+          }
+          foreach ($name in @($setup, $zip)) {
+            $hash = (Get-FileHash -Algorithm SHA256 "zh-tw-windows/$name").Hash.ToLowerInvariant()
+            "$hash  $name" | Add-Content -Encoding utf8NoBOM zh-tw-windows/SHA256SUMS-windows.txt
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: zh-tw-windows
           path: zh-tw-windows/
           if-no-files-found: error
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: zh-tw-windows-smoke
-          path: ${{ runner.temp }}/windows-installer.png
+          path: |
+            ${{ runner.temp }}/windows-installer.png
+            ${{ runner.temp }}/windows-portable.png
           if-no-files-found: error
   publish:
-    needs: windows
+    needs: [ui, windows]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: zh-tw-overlay
+          path: release-assets
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: zh-tw-windows
           path: release-assets
-      - name: Verify tested bytes and attach to existing release
+      - name: Verify bytes and publish preview
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: release-assets
         run: |
+          sha256sum --check SHA256SUMS.txt
           sha256sum --check SHA256SUMS-windows.txt
-          gh release upload zh-tw-v0.2.0 \
-            FreeHand-zh-TW-0.2.0-windows-x64-setup.exe SHA256SUMS-windows.txt \
-            --repo ap2332/FreeHand-traditional-chinese-taiwan
+          gh release create zh-tw-v0.2.2 ./*.zip ./*.exe ./*.txt --repo ap2332/FreeHand-traditional-chinese-taiwan \
+            --target "$GITHUB_SHA" --prerelease --title 'FreeHand 繁體中文（台灣）v0.2.2 預覽版' --notes-file - <<'NOTES'
+          本分支以 Microsoft FreeHand v0.2.2 預覽版（3650ace）為基礎。
+
+          - 保留官方 16 種語言與新版功能；採用官方繁中語系架構，改良台灣用語。
+          - 新設定檔預設繁體中文（台灣）；既有語言偏好、對話、程式碼及工作檔案不變。
+          - 獨立桌面程式的更新機制只接受此分支 zh-tw-v* 發行與對應架構的檔案。
+          - Windows x64 安裝檔與免安裝 ZIP 均包含主程式。安裝檔尚未經過程式碼簽章，另須安裝 Git for Windows。
+          - 介面 ZIP 僅適用官方 FreeHand 0.2.2，內含介面修補檔，不含主程式。
+
+          已通過真實 Chromium 介面測試、Windows 安裝、啟動、重裝保留設定、移除安裝、免安裝版啟動及檔案雜湊檢查。
+          [官方版本更新紀錄](https://github.com/microsoft/FreeHand/releases/tag/v0.2.2)
+          NOTES

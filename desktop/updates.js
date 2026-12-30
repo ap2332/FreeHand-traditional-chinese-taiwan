@@ -1,7 +1,7 @@
 // Release discovery is separate from installation: preview releases need not have a prerelease SemVer suffix.
 const semver = require("semver");
-const RELEASES = "https://github.com/microsoft/FreeHand/releases";
-const API = "https://api.github.com/repos/microsoft/FreeHand/releases";
+const RELEASES = "https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases";
+const API = "https://api.github.com/repos/ap2332/FreeHand-traditional-chinese-taiwan/releases";
 
 async function publishedReleases(channel, request = fetch) {
   if (!["preview", "stable"].includes(channel)) throw new Error("Invalid update channel");
@@ -17,18 +17,22 @@ async function publishedReleases(channel, request = fetch) {
   return data;
 }
 
+const TAG_PREFIX = "zh-tw-v";
+const versionOf = (release) => typeof release?.tag_name === "string" && release.tag_name.startsWith(TAG_PREFIX)
+  ? release.tag_name.slice(TAG_PREFIX.length) : "";
+
 function latestRelease(releases, current, channel) {
   if (!semver.valid(current) || !["preview", "stable"].includes(channel)) throw new Error("Invalid update settings");
   return releases.filter((release) => {
-    const version = typeof release.tag_name === "string" ? release.tag_name.slice(1) : "";
-    return !release.draft && release.tag_name === `v${version}` && semver.valid(version) === version
+    const version = versionOf(release);
+    return !release.draft && release.tag_name === `${TAG_PREFIX}${version}` && semver.valid(version) === version
       && (channel === "preview" || (!release.prerelease && !semver.prerelease(version)))
       && semver.gt(version, current);
-  }).sort((a, b) => semver.rcompare(a.tag_name.slice(1), b.tag_name.slice(1)))[0] || null;
+  }).sort((a, b) => semver.rcompare(versionOf(a), versionOf(b)))[0] || null;
 }
 
 function installerNames(version, platform, arch, packageType) {
-  if (platform === "win32" && arch === "x64") return [`Freehand-Setup-${version}.exe`];
+  if (platform === "win32" && arch === "x64") return [`FreeHand-zh-TW-${version}-windows-x64-setup.exe`];
   if (platform === "darwin" && arch === "arm64") return [`Freehand-${version}-arm64.dmg`];
   if (platform === "darwin" && arch === "x64") return [`Freehand-${version}.dmg`];
   if (platform === "linux" && arch === "x64") {
@@ -40,7 +44,7 @@ function installerNames(version, platform, arch, packageType) {
 }
 
 function installerURL(release, platform, arch, packageType) {
-  const names = installerNames(release.tag_name.slice(1), platform, arch, packageType);
+  const names = installerNames(versionOf(release), platform, arch, packageType);
   for (const name of names) {
     const url = `${RELEASES}/download/${release.tag_name}/${encodeURIComponent(name)}`;
     if (release.assets?.some((asset) => asset.name === name && asset.browser_download_url === url)) return url;
@@ -88,7 +92,7 @@ function createUpdates({ currentVersion, channel, platform, arch, packageType, m
 
   async function manual(release, reason) {
     const url = installerURL(release, platform, arch, packageType);
-    const answer = await showDialog({ type: "info", message: `Freehand ${release.tag_name.slice(1)} is available`,
+    const answer = await showDialog({ type: "info", message: `Freehand ${versionOf(release)} is available`,
       detail: `${reason}\n${url ? "Download the installer for this computer, then install it manually."
         : "No matching installer was found. Open the release page to review supported platforms."}`,
       buttons: [url ? "Open installer download" : "Open release page", "Later"], cancelId: 1 });
@@ -100,7 +104,7 @@ function createUpdates({ currentVersion, channel, platform, arch, packageType, m
   async function install() {
     const release = ready;
     let stopped = false;
-    const answer = await showDialog({ type: "info", message: `Freehand ${ready.tag_name.slice(1)} is ready`,
+    const answer = await showDialog({ type: "info", message: `Freehand ${versionOf(ready)} is ready`,
       detail: "Installation waits until tasks and integrated terminals are finished.",
       buttons: ["Restart and install", "Later"], cancelId: 1 });
     if (answer.response !== 0) return { message: "Update downloaded. Check for updates again when ready to install." };
@@ -141,7 +145,7 @@ function createUpdates({ currentVersion, channel, platform, arch, packageType, m
       return manual(release, "Windows updates require manual installation.");
     }
     if ((platform === "darwin" && !macSigned) || (platform === "linux" && !["AppImage", "deb"].includes(packageType))
-      || !installerNames(release.tag_name.slice(1), platform, arch, packageType).length) {
+      || !installerNames(versionOf(release), platform, arch, packageType).length) {
       return manual(release, platform === "darwin"
         ? "This Mac build cannot install updates in place: a Developer ID signature is required."
         : "This package cannot install updates in place.");
@@ -153,11 +157,11 @@ function createUpdates({ currentVersion, channel, platform, arch, packageType, m
       engine.setFeedURL({ provider: "generic", url: `${RELEASES}/download/${release.tag_name}/`,
         channel: "latest", useMultipleRangeRequest: false });
       const found = await engine.checkForUpdates();
-      if (!found || found.updateInfo.version !== release.tag_name.slice(1)) throw new Error("Missing update metadata");
+      if (!found || found.updateInfo.version !== versionOf(release)) throw new Error("Missing update metadata");
       if (platform === "darwin" && found.updateInfo.freehandMacSigned !== true) {
         return manual(release, "This release is not marked Developer ID signed; automatic installation is disabled.");
       }
-      const version = release.tag_name.slice(1);
+      const version = versionOf(release);
       const expected = platform === "darwin"
         ? `Freehand-${version}${arch === "arm64" ? "-arm64" : ""}-mac.zip`
         : installerNames(version, platform, arch, packageType)[0];
@@ -190,4 +194,4 @@ function createUpdates({ currentVersion, channel, platform, arch, packageType, m
   };
 }
 
-module.exports = { createUpdates, publishedReleases, latestRelease, installerNames, installerURL, prepareMacInstall };
+module.exports = { versionOf, createUpdates, publishedReleases, latestRelease, installerNames, installerURL, prepareMacInstall };

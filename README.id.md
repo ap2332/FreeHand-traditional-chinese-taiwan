@@ -4,18 +4,22 @@
 
 Antarmuka FreeHand tidak resmi dalam bahasa Mandarin tradisional Taiwan.
 
+Pratinjau resmi 0.2.2 sudah mencakup bahasa Tionghoa tradisional. Fork ini memperbaiki istilah Taiwan, memakai zh-TW secara bawaan, dan mempertahankan 16 bahasa.
+
 Profil desktop dan web baru menggunakan bahasa Tionghoa tradisional. Profil yang ada mempertahankan bahasa yang dipilih. Ubah bahasa melalui Pengaturan → Tampilan → Bahasa. Kode, pesan, dan keluaran terminal tetap dalam bahasa asli.
 
 ## Windows · [English](README.md) / [繁體中文](README.zh-TW.md)
 
-1. Tutup FreeHand 0.2.0.
+1. Tutup FreeHand 0.2.2.
 2. Cadangkan folder web yang tercantum di bawah.
-3. Ekstrak lima berkas dari folder web dalam arsip rilis ke folder web yang terpasang.
+3. Ekstrak berkas dari folder web dalam arsip rilis ke folder web yang terpasang.
 4. Buka kembali FreeHand.
 
 Pulihkan cadangan untuk menghapus tambalan. Pembaruan dari proyek asal dapat menimpa berkas tersebut.
 
-[FreeHand zh-TW 0.2.0](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-v0.2.0)
+[FreeHand zh-TW 0.2.2](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-v0.2.2)
+
+[Pemasang Windows x64](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2-windows-x64-setup.exe) · [ZIP Windows x64 tanpa instalasi](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2-windows-x64-portable.zip) · [Patch antarmuka ZIP](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2.zip)
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 

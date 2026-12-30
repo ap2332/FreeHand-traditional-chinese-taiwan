@@ -4,18 +4,22 @@
 
 FreeHand の非公式繁体字中国語（台湾）版です。
 
+公式プレビュー 0.2.2 は繁体字中国語に対応しています。このフォークは台湾の用語を改善し、zh-TW を既定値に設定し、公式の16言語を保持します。
+
 デスクトップ版とウェブ版の新しいプロファイルは繁体字中国語を使用します。既存のプロファイルは選択済みの言語を維持します。設定 → 外観 → 言語で切り替えてください。コード、メッセージ、ターミナル出力は元の言語のままです。
 
 ## Windows · [English](README.md) / [繁體中文](README.zh-TW.md)
 
-1. FreeHand 0.2.0 を終了します。
+1. FreeHand 0.2.2 を終了します。
 2. 以下の web フォルダーをバックアップします。
-3. リリースアーカイブの web フォルダーにある5つのファイルを、インストール済みの web フォルダーに展開します。
+3. リリースアーカイブの web フォルダーにあるファイルを、インストール済みの web フォルダーに展開します。
 4. FreeHand を再起動します。
 
 パッチを取り消すには、バックアップを復元してください。元のプロジェクトの更新でこれらのファイルが上書きされる場合があります。
 
-[FreeHand zh-TW 0.2.0](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-v0.2.0)
+[FreeHand zh-TW 0.2.2](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-v0.2.2)
+
+[Windows x64 インストーラー](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2-windows-x64-setup.exe) · [Windows x64 インストール不要 ZIP](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2-windows-x64-portable.zip) · [UI 更新 ZIP](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2.zip)
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 

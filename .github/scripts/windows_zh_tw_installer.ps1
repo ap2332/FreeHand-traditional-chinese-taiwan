@@ -32,7 +32,8 @@ try {
     # A working English build would also pass the desktop smoke check. Verify each installed
     # localized resource byte-for-byte against the release source before launching the window.
     $web = Join-Path $folder 'resources\freehand\_internal\freehand\web'
-    foreach ($file in @('app.css', 'app.js', 'i18n.js', 'panels.js', 'workbench.js')) {
+    $localized = @('app.js', 'i18n.js', 'workbench.js') + @(Get-ChildItem src/freehand/web/locale-*.js | ForEach-Object Name)
+    foreach ($file in $localized) {
         $installed = Join-Path $web $file
         $source = Join-Path 'src/freehand/web' $file
         if (!(Test-Path -LiteralPath $installed) -or
@@ -46,7 +47,7 @@ try {
             throw "Missing attribution: $file"
         }
     }
-    Write-Host 'Verified all five installed Taiwan UI files and original attribution.'
+    Write-Host 'Verified all installed locale and Taiwan UI files and original attribution.'
     Invoke-Checked $cli 'mcp add demo -- example-command'
     $demo = Join-Path $env:FREEHAND_HOME 'config.json'
     $before = (Get-FileHash $demo -Algorithm SHA256).Hash
@@ -67,7 +68,7 @@ try {
 }
 if ((Get-FileHash $demo -Algorithm SHA256).Hash -ne $before) { throw 'Uninstalling altered the settings' }
 
-# The publishing job accepts only the bytes that passed. The app does not read this file: Windows updates are manual.
+# The publishing job accepts only the bytes that passed. The app uses the public GitHub asset digest.
 $sha512 = [Convert]::ToBase64String([Security.Cryptography.SHA512]::HashData([IO.File]::ReadAllBytes($setup)))
 @("version: '$version'", 'files:', "  - url: $name", "    sha512: $sha512", "    size: $((Get-Item $setup).Length)") |
     Set-Content -Encoding utf8NoBOM desktop/dist/windows-installer.yml

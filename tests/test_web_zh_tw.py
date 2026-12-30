@@ -1,30 +1,24 @@
 """Taiwan localization smoke tests with a real Chromium and offline scripted responses."""
 import json
 from pathlib import Path
-import subprocess
-import shutil
+import runpy
 
 from fakes import FakeResponses, call, say
+from test_web_user_input import Finish
 import test_web_e2e as e2e
 import test_web_model_picker_groups as groups
 
 
 def test_every_upstream_ui_translation_has_taiwan_value():
-    node = shutil.which("node")
-    assert node
-    source = Path(__file__).resolve().parents[1] / "src/freehand/web/i18n.js"
-    script = """
-const fs = require('fs'), vm = require('vm');
-const s = fs.readFileSync(process.argv[1], 'utf8');
-const ctx = {window:{}};
-vm.runInNewContext(s.slice(0, s.indexOf('  const originals =')) +
-  '\\nglobalThis.zh=zh;globalThis.tw=tw;globalThis.patterns=patterns;})();', ctx);
-const missing = [...new Set([...Object.values(ctx.zh), ...ctx.patterns.map(p=>p[1])])]
-  .filter(x=>!ctx.tw.has(x));
-if (missing.length) throw new Error(JSON.stringify(missing));
-if (ctx.tw.get('持续推理') !== '持續推理') throw new Error('persistent effort');
-"""
-    subprocess.run([node, "-e", script, str(source)], check=True)
+    root = Path(__file__).resolve().parents[1]
+    locale = runpy.run_path(str(root / "scripts/web_locales.py"))
+    assert not list(locale["check"]())
+    pack = locale["catalog"](root / "src/freehand/web/locale-zh-TW.js")
+    assert pack["Persistent"] == "持續推理"
+    assert pack["Settings"] == "設定"
+    assert pack["New conversation"] == "新增對話"
+    assert pack["Archived"] == "已封存"
+    assert pack["This conversation now uses $1 on $2"] == "此對話目前使用 $2 的 $1"
 
 
 def test_fresh_profile_language_switch_and_content_preserved(tmp_path, isolated_home, chrome_binary):
@@ -63,19 +57,25 @@ def test_fresh_profile_language_switch_and_content_preserved(tmp_path, isolated_
 def test_new_question_chrome_translated_but_model_question_and_answers_unchanged(
         tmp_path, isolated_home, chrome_binary):
     questions = [{"title": "Settings", "options": ["Search", "Cancel"]}, {"title": "File name?"}]
-    srv = FakeResponses([[call("request_user_input", 1, questions=questions)], [say("Ready.")], [say("Saved.")]])
+    finish = Finish()
+    srv = FakeResponses([[call("request_user_input", 1, questions=questions)], finish, [say("Saved.")]])
     page = e2e.CDPPage(chrome_binary, default_language=None)
     httpd = e2e._serve_page(tmp_path, srv, page)
     try:
+        page.wait_for("document.documentElement.lang === 'zh-TW'")
         e2e._type(page, "Add export")
         e2e._press(page, "Enter", 13)
         page.wait_for("!$('questions').hidden && document.querySelector('.question-title').textContent === 'Settings'")
-        page.wait_for("document.querySelector('.question-actions .btn').innerText === '下一題'")
+        page.wait_for("document.querySelector('.question-actions .btn')?.innerText === '下一題'")
         assert page.eval("document.querySelector('.answer-text').textContent") == "Search"
+        page.eval("document.querySelector('.question-toggle').click()")
+        page.wait_for("document.querySelector('.question-toggle').title === 'Settings'")
+        page.eval("document.querySelector('.question-toggle').click()")
         assert page.eval("document.querySelector('.custom-answer').placeholder") == "其他回答…"
         page.eval("document.querySelector('.answer-choice').click()")
         page.eval("document.querySelector('.question-actions .btn').click()")
-        page.wait_for("document.querySelector('.question-actions .btn').innerText === '傳送回答'")
+        page.wait_for("document.querySelector('.question-actions .btn')?.innerText === '傳送回答'")
+        finish.after_edit(page)
         page.eval("document.querySelectorAll('.custom-answer')[1].focus()")
         page.call("Input.insertText", {"text": "report.csv"})
         page.eval("document.querySelector('.question-actions .btn').click()")
@@ -84,6 +84,7 @@ def test_new_question_chrome_translated_but_model_question_and_answers_unchanged
         assert "report.csv" in str(srv.requests[2]["input"])
         assert not page.exceptions
     finally:
+        finish.release.set()
         httpd.shutdown()
         httpd.server_close()
         srv.close()

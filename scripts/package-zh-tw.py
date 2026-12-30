@@ -4,8 +4,9 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.2.0"
-FILES = ("app.css", "app.js", "i18n.js", "panels.js", "workbench.js")
+VERSION = "0.2.2"
+FILES = ("app.js", "i18n.js", "workbench.js",
+         *(p.name for p in sorted((ROOT / "src/freehand/web").glob("locale-*.js"))))
 
 
 def build(output: Path) -> Path:
@@ -15,10 +16,10 @@ def build(output: Path) -> Path:
     entries.update({p.name: p for p in ROOT.glob("README*.md")})
     entries.update({name: ROOT / name for name in
                     ("LICENSE.md", "LICENSE-mit-0.md", "LICENSE-0bsd.md", "THIRD_PARTY_NOTICES.md")})
-    assert '0.2.0' in (ROOT / "src/freehand/__init__.py").read_text()
+    assert '0.2.2' in (ROOT / "src/freehand/__init__.py").read_text()
     with ZipFile(package, "w", compression=ZIP_DEFLATED, compresslevel=9) as z:
         for name, path in sorted(entries.items()):
-            info = ZipInfo(name, (2026, 12, 27, 0, 0, 0))
+            info = ZipInfo(name, (2026, 12, 30, 0, 0, 0))
             info.compress_type = ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
             z.writestr(info, path.read_bytes())
