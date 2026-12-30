@@ -23,6 +23,12 @@ Stelle die Sicherung wieder her, um den Patch zu entfernen. Ein Update des Origi
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 
+Verwende für Desktop-Builds aus dem Quellcode unter macOS, Linux oder Windows x64 Node 22.12 oder neuer. Die offizielle CLI unterstützt natives Windows ab Version 0.2.0.
+
+Installiere für die offizielle CLI [Git for Windows](https://git-scm.com/download/win) und uv. Siehe [Windows-Anleitung](docs/windows.md) und [install.ps1](install.ps1).
+
+    uv tool install --python 3.12 freehand-ai
+
 ## Web · uv
 
     uv run freehand web

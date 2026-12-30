@@ -28,6 +28,12 @@ Use this package only with FreeHand 0.2.2. To remove the patch, restore the back
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 
+For a source desktop build on macOS, Linux or Windows x64, use Node 22.12 or later. The upstream CLI first supports native Windows in version 0.2.0.
+
+For the official CLI, install [Git for Windows](https://git-scm.com/download/win) and uv. See [Windows instructions](docs/windows.md) and the upstream [install.ps1](install.ps1) script.
+
+    uv tool install --python 3.12 freehand-ai
+
 ## Web · uv
 
     uv run freehand web

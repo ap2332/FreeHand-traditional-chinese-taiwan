@@ -23,6 +23,12 @@ Restaure a cópia de segurança para remover a correção. Uma atualização do 
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 
+Para compilar a aplicação de desktop a partir do código-fonte no macOS, Linux ou Windows x64, use Node 22.12 ou posterior. A CLI oficial oferece suporte nativo ao Windows desde a versão 0.2.0.
+
+Para a CLI oficial, instale [Git for Windows](https://git-scm.com/download/win) e uv. Consulte as [instruções do Windows](docs/windows.md) e [install.ps1](install.ps1).
+
+    uv tool install --python 3.12 freehand-ai
+
 ## Web · uv
 
     uv run freehand web

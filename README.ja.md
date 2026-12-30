@@ -23,6 +23,12 @@ FreeHand の非公式繁体字中国語（台湾）版です。
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 
+macOS、Linux、Windows x64 でデスクトップ版をソースからビルドするには Node 22.12 以降を使用します。公式 CLI は 0.2.0 から Windows ネイティブ動作に対応しています。
+
+公式 CLI には [Git for Windows](https://git-scm.com/download/win) と uv が必要です。[Windows 手順](docs/windows.md) と [install.ps1](install.ps1) を参照してください。
+
+    uv tool install --python 3.12 freehand-ai
+
 ## Web · uv
 
     uv run freehand web

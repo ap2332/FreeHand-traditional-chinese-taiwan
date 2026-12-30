@@ -23,6 +23,12 @@
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 
+Для сборки настольного приложения из исходников в macOS, Linux или Windows x64 используйте Node 22.12 или новее. Официальная CLI поддерживает Windows без WSL начиная с версии 0.2.0.
+
+Для официальной CLI установите [Git for Windows](https://git-scm.com/download/win) и uv. См. [руководство Windows](docs/windows.md) и [install.ps1](install.ps1).
+
+    uv tool install --python 3.12 freehand-ai
+
 ## Web · uv
 
     uv run freehand web

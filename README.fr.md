@@ -23,6 +23,12 @@ Pour supprimer le correctif, restaurez la sauvegarde. Une mise à jour du projet
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 
+Pour compiler l’application de bureau à partir des sources sur macOS, Linux ou Windows x64, utilisez Node 22.12 ou ultérieur. L’interface CLI officielle prend en charge Windows en natif depuis la version 0.2.0.
+
+Pour la CLI officielle, installez [Git for Windows](https://git-scm.com/download/win) et uv. Consultez la [documentation Windows](docs/windows.md) et [install.ps1](install.ps1).
+
+    uv tool install --python 3.12 freehand-ai
+
 ## Web · uv
 
     uv run freehand web

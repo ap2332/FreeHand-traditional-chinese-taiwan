@@ -4,7 +4,6 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-import re
 import struct
 import xml.etree.ElementTree as ET
 
@@ -113,19 +112,22 @@ def test_web_serves_the_same_brand_assets_that_ship_on_disk():
         assert data == (ROOT / "src/freehand/web" / name).read_bytes()
 
 
-def test_readme_references_both_updated_headers_with_a_shared_cache_version():
+def test_taiwan_fork_readme_identifies_its_own_brand_and_upstream():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    urls = re.findall(r'(?:srcset|src)="(docs/assets/readme-header-(?:light|dark)\.svg\?v=[^"]+)"', readme)
-    assert len(urls) == 2
-    assert {url.split("?")[0] for url in urls} == {
-        "docs/assets/readme-header-light.svg", "docs/assets/readme-header-dark.svg",
-    }
-    assert len({url.split("?v=")[1] for url in urls}) == 1
-    assert all((ROOT / url.split("?")[0]).is_file() for url in urls)
+    assert readme.startswith("# FreeHand · 繁體中文（台灣）\n")
+    assert "unofficial" in readme and "https://github.com/microsoft/FreeHand" in readme
+    assert "THIRD_PARTY_NOTICES.md#microsoft-freehand" in readme
+    # Preserve the original assets even though this fork uses a separate README design.
+    for name in ("readme-header-light.svg", "readme-header-dark.svg", "readme-header-benchmarks.png"):
+        assert (ROOT / "docs/assets" / name).is_file()
 
 
-def test_readme_shows_the_benchmark_chart_after_the_title():
+def test_taiwan_readme_distinguishes_installer_and_interface_overlay():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    chart = "docs/assets/readme-header-benchmarks.png"
-    assert readme.index("\n# Freehand\n") < readme.index(chart) < readme.index("\n## The idea\n")
-    assert (ROOT / chart).is_file()
+    from freehand import __version__
+
+    base = f"https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v{__version__}/"
+    for suffix in ("-windows-x64-setup.exe", "-windows-x64-portable.zip", ".zip"):
+        assert base + f"FreeHand-zh-TW-{__version__}{suffix}" in readme
+    assert "The interface patch below is optional for the official preview." in readme
+    assert "Use this package only with FreeHand" in readme

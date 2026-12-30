@@ -23,6 +23,12 @@ FreeHand AI 编程助手的非官方繁体中文（台湾）版。
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 
+在 macOS、Linux 或 Windows x64 从源码构建桌面版时，请使用 Node 22.12 或更高版本。官方 CLI 自 0.2.0 起原生支持 Windows。
+
+使用官方 CLI 时，请先安装 [Git for Windows](https://git-scm.com/download/win) 和 uv。请参阅 [Windows 安装说明](docs/windows.md) 和上游 [install.ps1](install.ps1) 脚本。
+
+    uv tool install --python 3.12 freehand-ai
+
 ## Web · uv
 
     uv run freehand web

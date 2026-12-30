@@ -23,6 +23,12 @@ Restaura la copia de seguridad para quitar el parche. Una actualización del pro
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 
+Para compilar la aplicación de escritorio desde el código en macOS, Linux o Windows x64, usa Node 22.12 o posterior. La CLI oficial admite Windows nativo desde la versión 0.2.0.
+
+Para la CLI oficial, instala [Git for Windows](https://git-scm.com/download/win) y uv. Consulta la [guía de Windows](docs/windows.md) y [install.ps1](install.ps1).
+
+    uv tool install --python 3.12 freehand-ai
+
 ## Web · uv
 
     uv run freehand web

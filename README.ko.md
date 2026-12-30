@@ -23,6 +23,12 @@ FreeHand의 비공식 중국어 번체(대만) 버전입니다.
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 
+macOS, Linux 또는 Windows x64에서 소스로 데스크톱 앱을 빌드하려면 Node 22.12 이상을 사용하세요. 공식 CLI는 0.2.0부터 Windows 네이티브 실행을 지원합니다.
+
+공식 CLI의 경우 [Git for Windows](https://git-scm.com/download/win)와 uv를 설치하세요. [Windows 안내](docs/windows.md)와 [install.ps1](install.ps1)을 참조하세요.
+
+    uv tool install --python 3.12 freehand-ai
+
 ## Web · uv
 
     uv run freehand web

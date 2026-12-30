@@ -23,6 +23,12 @@ Pulihkan cadangan untuk menghapus tambalan. Pembaruan dari proyek asal dapat men
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 
+Untuk membangun aplikasi desktop dari kode sumber di macOS, Linux, atau Windows x64, gunakan Node 22.12 atau yang lebih baru. CLI resmi mendukung Windows secara native sejak versi 0.2.0.
+
+Untuk CLI resmi, pasang [Git for Windows](https://git-scm.com/download/win) dan uv. Lihat [panduan Windows](docs/windows.md) dan [install.ps1](install.ps1).
+
+    uv tool install --python 3.12 freehand-ai
+
 ## Web · uv
 
     uv run freehand web

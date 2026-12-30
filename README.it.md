@@ -23,6 +23,12 @@ Ripristina la copia di sicurezza per rimuovere la patch. Un aggiornamento del pr
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 
+Per compilare il programma desktop da sorgente su macOS, Linux o Windows x64, usa Node 22.12 o una versione successiva. La CLI ufficiale supporta Windows nativo dalla versione 0.2.0.
+
+Per la CLI ufficiale, installa [Git for Windows](https://git-scm.com/download/win) e uv. Consulta la [guida Windows](docs/windows.md) e [install.ps1](install.ps1).
+
+    uv tool install --python 3.12 freehand-ai
+
 ## Web · uv
 
     uv run freehand web
