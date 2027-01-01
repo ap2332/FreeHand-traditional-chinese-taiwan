@@ -17,9 +17,9 @@ FreeHand의 비공식 중국어 번체(대만) 버전입니다.
 
 패치를 제거하려면 백업을 복원하세요. 원본 프로젝트의 업데이트가 이 파일을 덮어쓸 수 있습니다.
 
-[FreeHand zh-TW 0.2.2](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-v0.2.2)
+[FreeHand zh-TW 0.2.2.1](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-hotfix-v0.2.2.1) · [0.2.2](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-v0.2.2)
 
-[Windows x64 설치 파일](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2-windows-x64-setup.exe) · [Windows x64 무설치 ZIP](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2-windows-x64-portable.zip) · [인터페이스 패치 ZIP](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2.zip)
+[Windows x64 설치 파일](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v0.2.2.1/FreeHand-zh-TW-0.2.2-windows-x64-setup.exe) · [Windows x64 무설치 ZIP](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v0.2.2.1/FreeHand-zh-TW-0.2.2-windows-x64-portable.zip) · [인터페이스 패치 ZIP](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v0.2.2.1/FreeHand-zh-TW-0.2.2.zip)
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 

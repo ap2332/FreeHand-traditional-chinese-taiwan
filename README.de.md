@@ -17,9 +17,9 @@ Neue Desktop- und Webprofile verwenden traditionelles Chinesisch. Bestehende Pro
 
 Stelle die Sicherung wieder her, um den Patch zu entfernen. Ein Update des Originalprojekts kann diese Dateien überschreiben.
 
-[FreeHand zh-TW 0.2.2](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-v0.2.2)
+[FreeHand zh-TW 0.2.2.1](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-hotfix-v0.2.2.1) · [0.2.2](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-v0.2.2)
 
-[Windows x64-Installer](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2-windows-x64-setup.exe) · [Windows x64-ZIP ohne Installation](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2-windows-x64-portable.zip) · [Oberflächen-Patch (ZIP)](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2.zip)
+[Windows x64-Installer](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v0.2.2.1/FreeHand-zh-TW-0.2.2-windows-x64-setup.exe) · [Windows x64-ZIP ohne Installation](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v0.2.2.1/FreeHand-zh-TW-0.2.2-windows-x64-portable.zip) · [Oberflächen-Patch (ZIP)](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v0.2.2.1/FreeHand-zh-TW-0.2.2.zip)
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 

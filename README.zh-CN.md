@@ -17,9 +17,9 @@ FreeHand AI 编程助手的非官方繁体中文（台湾）版。
 
 若要撤销补丁，请恢复备份。上游更新可能覆盖这些文件。
 
-[FreeHand zh-TW 0.2.2](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-v0.2.2)
+[FreeHand zh-TW 0.2.2.1](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-hotfix-v0.2.2.1) · [0.2.2](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-v0.2.2)
 
-[Windows x64 安装程序](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2-windows-x64-setup.exe) · [Windows x64 免安装 ZIP](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2-windows-x64-portable.zip) · [界面补丁 ZIP](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v0.2.2/FreeHand-zh-TW-0.2.2.zip)
+[Windows x64 安装程序](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v0.2.2.1/FreeHand-zh-TW-0.2.2-windows-x64-setup.exe) · [Windows x64 免安装 ZIP](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v0.2.2.1/FreeHand-zh-TW-0.2.2-windows-x64-portable.zip) · [界面补丁 ZIP](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v0.2.2.1/FreeHand-zh-TW-0.2.2.zip)
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 

@@ -126,7 +126,7 @@ def test_taiwan_readme_distinguishes_installer_and_interface_overlay():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     from freehand import __version__
 
-    base = f"https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-v{__version__}/"
+    base = f"https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v{__version__}.1/"
     for suffix in ("-windows-x64-setup.exe", "-windows-x64-portable.zip", ".zip"):
         assert base + f"FreeHand-zh-TW-{__version__}{suffix}" in readme
     assert "The interface patch below is optional for the official preview." in readme
