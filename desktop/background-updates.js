@@ -78,8 +78,9 @@ function createBackground({ directory, platform, arch, packageType, currentVersi
   callService, saveDrafts, showMac, reveal, releases = publishedReleases, download = downloadInstaller,
   install = installPackage, launch = spawn }) {
   let pending, queued, diskImage;
+  const portable = platform === "win32" && packageType === "portable";
   async function stage() {
-    if (!enabled() || (platform === "linux" && !["AppImage", "deb", "rpm"].includes(packageType))) return;
+    if (portable || !enabled() || (platform === "linux" && !["AppImage", "deb", "rpm"].includes(packageType))) return;
     const release = latestRelease(await releases(channel), currentVersion, channel);
     if (!release || !enabled()) return;
     const url = installerURL(release, platform, arch, packageType);
@@ -128,7 +129,7 @@ function createBackground({ directory, platform, arch, packageType, currentVersi
     if (!pending) pending = stage().catch(() => {}).finally(() => { pending = null; });
     return pending;
   }
-  function ready() { return Boolean(queued && enabled()); }
+  function ready() { return Boolean(!portable && queued && enabled()); }
   async function apply({ serviceStopped = false } = {}) {
     if (!ready()) return;
     const { file, asset } = queued;

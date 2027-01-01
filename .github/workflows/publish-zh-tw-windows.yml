@@ -95,8 +95,11 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $built = Resolve-Path desktop/dist/win-unpacked
+          # Mark only the no-install distribution, after the installer has been built and verified.
+          Set-Content -LiteralPath (Join-Path $built "resources/package-type") -Value "portable" -Encoding ascii -NoNewline
           $env:FREEHAND_HOME = Join-Path $env:RUNNER_TEMP "Portable Smoke $([guid]::NewGuid())"
           $env:FREEHAND_DESKTOP_SMOKE = '1'
+          $env:FREEHAND_SMOKE_PACKAGE_TYPE = 'portable'
           $env:FREEHAND_DESKTOP_SHOT = Join-Path $env:RUNNER_TEMP 'windows-portable.png'
           $cli = Join-Path $built 'resources/freehand/freehand.exe'
           $shown = & $cli --version
@@ -157,10 +160,14 @@ jobs:
         run: |
           sha256sum --check SHA256SUMS.txt
           sha256sum --check SHA256SUMS-windows.txt
-          gh release create zh-tw-v0.2.2 ./*.zip ./*.exe ./*.txt --repo ap2332/FreeHand-traditional-chinese-taiwan \
-            --target "$GITHUB_SHA" --prerelease --title 'FreeHand 繁體中文（台灣）v0.2.2 預覽版' --notes-file - <<'NOTES'
+          gh release create zh-tw-hotfix-v0.2.2.1 ./*.zip ./*.exe ./*.txt --repo ap2332/FreeHand-traditional-chinese-taiwan \
+            --target "$GITHUB_SHA" --prerelease --title 'FreeHand 繁體中文（台灣）v0.2.2 修正版 1' --notes-file - <<'NOTES'
           本分支以 Microsoft FreeHand v0.2.2 預覽版（3650ace）為基礎。
 
+          - 修正免安裝 ZIP 的更新：不會在背景下載或執行安裝程式；手動更新只會提供 ZIP。
+          - 這是手動更新修正版，基礎版本維持 0.2.2，避免舊免安裝版自動升級為安裝版。
+          - 舊免安裝版使用者請先關閉自動更新，再下載新版 ZIP 並完整解壓至新資料夾。
+          - 升級 js-yaml 至 4.3.3（修正 GHSA-2xrw-5p2q-h55j）。
           - 保留官方 16 種語言與新版功能；採用官方繁中語系架構，改良台灣用語。
           - 新設定檔預設繁體中文（台灣）；既有語言偏好、對話、程式碼及工作檔案不變。
           - 獨立桌面程式的更新機制只接受此分支 zh-tw-v* 發行與對應架構的檔案。

@@ -391,6 +391,12 @@ function createWindow(url) {
         if (process.env.FREEHAND_DESKTOP_SHOT) fs.writeFileSync(process.env.FREEHAND_DESKTOP_SHOT, frame.toPNG());
         console.log(JSON.stringify(report));
         passed = report.page && report.ready && report.bridge === "function";
+        const expectedPackage = process.env.FREEHAND_SMOKE_PACKAGE_TYPE;
+        if (expectedPackage) {
+          passed &&= updateOptions().packageType === expectedPackage;
+          if (expectedPackage === "portable") passed &&= automaticUpdates() === false;
+          console.log(`Windows package type: ${updateOptions().packageType}`);
+        }
       } catch (error) {
         console.error("The desktop smoke check could not capture a rendered page.");
         if (error.message === "Still waiting for service icons") console.error("Service icons still show initials.");
@@ -635,6 +641,16 @@ let installedUpdates = null, backgroundUpdates = null, applyingUpdate = false;
 function updateOptions() {
   const metadata = require("./package.json");
   let packageType = process.env.APPIMAGE ? "AppImage" : "";
+  if (process.platform === "win32") {
+    // The ZIP is marked after building the installer; fail closed for other unpacked builds.
+    packageType = "portable";
+    try {
+      if (fs.readFileSync(path.join(process.resourcesPath, "package-type"), "utf8").trim() !== "portable"
+          && fs.existsSync(path.join(path.dirname(process.execPath), "Uninstall Freehand.exe"))) packageType = "installer";
+    } catch {
+      if (fs.existsSync(path.join(path.dirname(process.execPath), "Uninstall Freehand.exe"))) packageType = "installer";
+    }
+  }
   if (process.platform === "linux" && !packageType) {
     try { packageType = fs.readFileSync(path.join(process.resourcesPath, "package-type"), "utf8").trim(); }
     catch { /* unpacked Linux builds use manual downloads */ }
@@ -646,11 +662,13 @@ function updateOptions() {
 }
 
 function automaticUpdates() {
+  if (updateOptions().packageType === "portable") return false;
   const value = readState().automaticUpdates;
   return value === undefined || value === true;
 }
 function checkAfterLaunch() {
   if (!win || win.isDestroyed() || installedUpdates || backgroundUpdates) return;
+  if (updateOptions().packageType === "portable") return; // Manual checks only for ZIPs.
   return automaticUpdates() ? startBackgroundUpdates() : checkUpdates();
 }
 function startBackgroundUpdates() {
@@ -676,6 +694,10 @@ ipcMain.handle("automatic-updates", (event, value) => {
   assertTrusted(event);
   if (value !== undefined) {
     if (typeof value !== "boolean") throw new Error("Invalid update preference");
+    if (updateOptions().packageType === "portable") {
+      if (value) throw new Error("Portable builds can only be updated manually");
+      return false;
+    }
     remember({ automaticUpdates: value });
     if (automaticUpdates() !== value) throw new Error("Could not save update preference");
     if (value) startBackgroundUpdates(); else backgroundUpdates?.clear();

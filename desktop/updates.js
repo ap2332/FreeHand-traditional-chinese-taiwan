@@ -32,7 +32,9 @@ function latestRelease(releases, current, channel) {
 }
 
 function installerNames(version, platform, arch, packageType) {
-  if (platform === "win32" && arch === "x64") return [`FreeHand-zh-TW-${version}-windows-x64-setup.exe`];
+  if (platform === "win32" && arch === "x64") {
+    return [`FreeHand-zh-TW-${version}-windows-x64-${packageType === "portable" ? "portable.zip" : "setup.exe"}`];
+  }
   if (platform === "darwin" && arch === "arm64") return [`Freehand-${version}-arm64.dmg`];
   if (platform === "darwin" && arch === "x64") return [`Freehand-${version}.dmg`];
   if (platform === "linux" && arch === "x64") {
@@ -91,11 +93,13 @@ function createUpdates({ currentVersion, channel, platform, arch, packageType, m
   }
 
   async function manual(release, reason) {
+    const portable = platform === "win32" && packageType === "portable";
     const url = installerURL(release, platform, arch, packageType);
     const answer = await showDialog({ type: "info", message: `Freehand ${versionOf(release)} is available`,
-      detail: `${reason}\n${url ? "Download the installer for this computer, then install it manually."
+      detail: `${reason}\n${url ? (portable ? "Download and extract the complete ZIP into a new folder after quitting Freehand."
+        : "Download the installer for this computer, then install it manually.")
         : "No matching installer was found. Open the release page to review supported platforms."}`,
-      buttons: [url ? "Open installer download" : "Open release page", "Later"], cancelId: 1 });
+      buttons: [url ? (portable ? "Open ZIP download" : "Open installer download") : "Open release page", "Later"], cancelId: 1 });
     if (answer.response !== 0) return { message: "Update postponed." };
     await openExternal(url || `${RELEASES}/tag/${release.tag_name}`);
     return { message: "Opened the official download. Finish tasks and close Freehand before replacing the app." };
@@ -139,6 +143,7 @@ function createUpdates({ currentVersion, channel, platform, arch, packageType, m
     const release = latestRelease(await releases(channel), currentVersion, channel);
     if (!release) return { message: `You're up to date on the ${channel} channel.` };
     if (platform === "win32") {
+      if (packageType === "portable") return manual(release, "Portable Windows builds require a manual ZIP update.");
       if (!installerURL(release, platform, arch, packageType)) {
         return { message: "No matching Windows installer is available. Update local builds from source." };
       }

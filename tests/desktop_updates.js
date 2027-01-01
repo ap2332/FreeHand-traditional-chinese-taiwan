@@ -7,6 +7,7 @@ const base = "https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/rele
 function release(version = "0.2.0", changes = {}) {
   const names = [`Freehand-${version}-arm64.dmg`, `Freehand-${version}.dmg`, `Freehand-${version}.AppImage`,
     `freehand-desktop_${version}_amd64.deb`, `freehand-desktop-${version}.x86_64.rpm`,
+    `FreeHand-zh-TW-${version}-windows-x64-portable.zip`,
     `FreeHand-zh-TW-${version}-windows-x64-setup.exe`];
   return { tag_name: `zh-tw-v${version}`, draft: false, prerelease: true,
     assets: names.map((name) => ({ name, browser_download_url: `${base}/download/zh-tw-v${version}/${name}` })), ...changes };
@@ -427,3 +428,34 @@ test('AppImage preserves its path and keeps the old executable on verification f
     assert.deepEqual(await fs.readFile(current), content);
     assert.ok((await fs.stat(current)).mode & 0o100);
   });
+
+
+test("portable Windows manual updates offer ZIP only, even when an installer exists", async () => {
+  const f = fixture({ platform: "win32", arch: "x64", packageType: "portable" });
+  f.answers.push(0);
+  await f.check();
+  assert.match(f.calls.find(([name]) => name === "dialog")[1].detail, /extract the complete ZIP/);
+  assert.ok(f.calls.find(([name]) => name === "open")[1].endsWith("-portable.zip"));
+  assert.equal(f.count("updater"), 0);
+  assert.equal(f.count("/api/shutdown"), 0);
+  const target = release();
+  target.assets = target.assets.filter(({ name }) => !name.endsWith("-portable.zip"));
+  const missing = fixture({ platform: "win32", arch: "x64", packageType: "portable", releases: async () => [target] });
+  missing.answers.push(0);
+  await missing.check();
+  assert.equal(missing.calls.find(([name]) => name === "open")[1], `${base}/tag/zh-tw-v0.2.0`);
+});
+
+test("portable Windows never stages or installs background updates, including on exit", async (t) => {
+  const b = await background(t, "win32", "portable", { enabled: () => true });
+  await b.check();
+  assert.equal(b.ready(), false);
+  await b.apply();
+  await b.apply({ serviceStopped: true });
+  assert.deepEqual(b.calls, []);
+});
+
+test("legacy updater ignores the manual-only hotfix tag", () => {
+  const hotfix = release("0.2.2", { tag_name: "zh-tw-hotfix-v0.2.2.1" });
+  assert.equal(latestRelease([hotfix], "0.2.2", "preview"), null);
+});

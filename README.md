@@ -12,7 +12,10 @@ New desktop and web profiles use Traditional Chinese. Existing profiles keep the
 
 Use the installer or the no-install ZIP for a complete application. Install [Git for Windows](https://git-scm.com/download/win). The installer is unsigned.
 
-The standalone build checks updates from this fork only. The interface patch below is optional for the official preview.
+The standalone build checks updates from this fork only.
+
+For the original 0.2.2 no-install ZIP, disable automatic updates before checking for a new version.
+In the corrected ZIP, updates are manual and only offer another ZIP. The interface patch below is optional for the official preview.
 
 1. Install the official FreeHand 0.2.2 preview.
 2. Close FreeHand.

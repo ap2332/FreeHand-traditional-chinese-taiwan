@@ -56,6 +56,7 @@ try {
     $update = & $cli update
     if ($LASTEXITCODE -ne 0 -or $update -notmatch 'Desktop') { throw 'The bundled CLI did not point to Desktop' }
     $env:FREEHAND_DESKTOP_SMOKE = '1'
+    $env:FREEHAND_SMOKE_PACKAGE_TYPE = 'installer'
     $env:FREEHAND_DESKTOP_SHOT = Join-Path $env:RUNNER_TEMP 'windows-installer.png'
     Invoke-Checked $app
     # A second-instance exit can also return zero. Require a rendered page from this installation.
