@@ -47,7 +47,8 @@ from rich.text import Text
 from freehand import (__version__, attachments, brand, cli, connections, export, hooks, inputs, meter, questions,
                       session, style, tui, updates, usercommands)
 from freehand.runtime import auth, osutil, providers
-from freehand.runtime.agent import PRICING, Agent, Cancelled, SessionBusy, base_model, image_part, plan_signs
+from freehand.runtime.agent import (PRICING, Agent, Cancelled, SessionBusy, base_model, catalog_pricing,
+                                    image_part, plan_signs)
 from freehand.snapshots import SnapshotConflict, SnapshotError, Snapshots, warm_async
 from freehand.terminal_theme import TerminalTheme
 
@@ -1717,9 +1718,16 @@ class Interactive:
         """What ↑ brings back of a sent message: pasted text whole, an image file by its path (it attaches again);
         a clipboard image, which nothing can bring back, is left out."""
         text = self.expand_pastes(text)
-        for n, path in self.image_paths.items():
-            text = text.replace(f"[Image #{n}]", shlex.quote(path))
-        return re.sub(r"\[Image #\d+\] ?", "", text)
+        def image_history(match: re.Match[str]) -> str:
+            n = int(match[1])
+            if n in self.image_paths:
+                return shlex.quote(self.image_paths[n]) + match[2]
+            if n in self.images:
+                return ""
+            # Literal labels are ordinary text, not unrecoverable clipboard attachments.
+            return match[0]
+
+        return re.sub(r"\[Image #(\d+)\]( ?)", image_history, text)
 
     def paste_image(self, pasted: bool = False) -> str | None:
         """Ctrl-V, or (*pasted*) a paste that brought no text. Every way out says something: a key that seems to do
@@ -1887,7 +1895,6 @@ class Interactive:
         available = updates.notice()
         if available:
             self.renderer.notice(available)
-        updates.check_later()
         self.refresh_models_later()
         session.sync_catalog_later()
         if connections.saved_models(self.agent.cfg) is None:
@@ -1896,7 +1903,9 @@ class Interactive:
         self.pt_input, self.pt_output = self.prompt.app.input, self.prompt.app.output
         self.terminal_theme = TerminalTheme(self.pt_input, self.pt_output, self.terminal_appearance)
         threading.Thread(target=self.follow_output, name="freehand-follow", daemon=True).start()
+        stop_updates = threading.Event()
         try:
+            updates.check_later(stop=stop_updates)
             # Replies can arrive between prompts too; cooked mode would echo them into the conversation.
             with self.pt_input.raw_mode():
                 try:
@@ -1908,6 +1917,7 @@ class Interactive:
                 finally:
                     self.terminal_theme.close()
         finally:
+            stop_updates.set()
             self.status_cmd.close()
             if self.log is not None:
                 # prompt_toolkit turns line wrapping off while it draws and back on only in a "done" frame, which
@@ -3565,14 +3575,9 @@ def standard_prices(models: list[str]) -> dict[str, list[str]]:
 
     result = {}
     for model in models:
-        base = base_model(model)
-        rate = PRICING.get(base)
+        rate = PRICING.get(base_model(model))
         if not rate and isinstance(catalog, dict):
-            for key in (model, base, base.lower()):
-                entry = catalog.get(key)
-                if isinstance(entry, dict) and isinstance(entry.get("pricing"), dict):
-                    rate = entry["pricing"]
-                    break
+            rate = catalog_pricing(model, catalog)
         if rate:
             result[model] = [amount(rate.get(key)) for key in fields]
     return result

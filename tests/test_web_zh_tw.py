@@ -18,6 +18,10 @@ def test_every_upstream_ui_translation_has_taiwan_value():
     assert pack["Settings"] == "設定"
     assert pack["New conversation"] == "新增對話"
     assert pack["Archived"] == "已封存"
+    assert pack["Notify only"] == "僅通知"
+    assert pack["Install and restart"] == "安裝並重新啟動"
+    assert pack["Up next"] == "下一則"
+    assert pack["$1 more"] == "還有 $1 則"
     assert pack["This conversation now uses $1 on $2"] == "此對話目前使用 $2 的 $1"
 
 

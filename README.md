@@ -1,46 +1,47 @@
 # FreeHand · 繁體中文（台灣）
 
-[English](README.md) · [繁體中文（台灣）](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Italiano](README.it.md) · [Bahasa Indonesia](README.id.md)
+FreeHand AI 程式設計助手的非官方繁體中文（台灣）版。
 
-This project supplies an unofficial Traditional Chinese (Taiwan) interface for the FreeHand AI coding assistant.
+官方 0.2.2 預覽版已內建繁體中文。本分支以官方語系架構為基礎，改良台灣用語、預設採用 zh-TW，並保留全部 16 種介面語言。
 
-The official 0.2.2 preview now includes Traditional Chinese. This fork uses Taiwan terminology, defaults to zh-TW and keeps all 16 upstream interface languages.
+目前主分支已同步上游 0.2.2 預覽版後的開發提交（包含更新機制、對話復原及終端機修正）。下列下載連結仍為已發布的 0.2.2 修正版，並非最新開發提交的建置。
 
-New desktop and web profiles use Traditional Chinese. Existing profiles keep their selected language. Switch languages in Settings → Appearance → Language. Your code, messages and terminal output stay in their original language.
+桌面版與網頁版的新使用者設定檔預設使用繁體中文；既有設定檔會保留已選取的語言。可在「設定 → 外觀 → 語言」切換至全部 16 種語言中的任一語言。程式碼、對話內容與終端機輸出均保留原文。
 
-## Windows installation
+## Windows 安裝方式（已發布版本）
 
-Use the installer or the no-install ZIP for a complete application. Install [Git for Windows](https://git-scm.com/download/win). The installer is unsigned.
+使用安裝檔或免安裝 ZIP 即可執行完整程式，另需安裝 [Git for Windows](https://git-scm.com/download/win)。安裝檔尚未經過程式碼簽章。
 
-The standalone build checks updates from this fork only.
+本分支的獨立桌面程式只檢查本分支發行版本，不會自行改裝官方版。
 
-For the original 0.2.2 no-install ZIP, disable automatic updates before checking for a new version.
-In the corrected ZIP, updates are manual and only offer another ZIP. The interface patch below is optional for the official preview.
+原始 0.2.2 免安裝版應先關閉自動更新，再檢查新版。修正版免安裝版只能手動更新，並只提供 ZIP。下列介面更新包是官方預覽版的選用修補程式。
 
-1. Install the official FreeHand 0.2.2 preview.
-2. Close FreeHand.
-3. Make a backup of the web folder at the path below.
-4. Extract the files from the web folder in the release archive into the installed web folder.
-5. Open FreeHand again.
+1. 安裝官方 FreeHand 0.2.2 預覽版。
+2. 關閉 FreeHand。
+3. 備份下方路徑中的 web 資料夾。
+4. 將發布壓縮檔內 web 資料夾中的檔案解壓縮至已安裝的 web 資料夾。
+5. 重新開啟 FreeHand。
 
-Use this package only with FreeHand 0.2.2. To remove the patch, restore the backup. An upstream update can overwrite these files.
+此更新包僅相容 FreeHand 0.2.2。若要移除修補程式，請還原備份。官方更新可能覆寫這些檔案。
 
 [FreeHand zh-TW 0.2.2.1](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-hotfix-v0.2.2.1) · [0.2.2](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/tag/zh-tw-v0.2.2)
 
-[Windows x64 Installer](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v0.2.2.1/FreeHand-zh-TW-0.2.2-windows-x64-setup.exe) · [Windows x64 no-install ZIP](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v0.2.2.1/FreeHand-zh-TW-0.2.2-windows-x64-portable.zip) · [Interface patch ZIP](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v0.2.2.1/FreeHand-zh-TW-0.2.2.zip)
+[Windows x64 安裝檔](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v0.2.2.1/FreeHand-zh-TW-0.2.2-windows-x64-setup.exe) · [Windows x64 免安裝 ZIP](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v0.2.2.1/FreeHand-zh-TW-0.2.2-windows-x64-portable.zip) · [介面更新包 ZIP](https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v0.2.2.1/FreeHand-zh-TW-0.2.2.zip)
 
     %LOCALAPPDATA%\Programs\freehand-desktop\resources\freehand\_internal\freehand\web
 
-For a source desktop build on macOS, Linux or Windows x64, use Node 22.12 or later. The upstream CLI first supports native Windows in version 0.2.0.
+若要在 macOS、Linux 或 Windows x64 由原始碼建置桌面版，請使用 Node 22.12 或更新版本。官方 CLI 自 0.2.0 起原生支援 Windows。
 
-For the official CLI, install [Git for Windows](https://git-scm.com/download/win) and uv. See [Windows instructions](docs/windows.md) and the upstream [install.ps1](install.ps1) script.
+使用官方 CLI 時，請先安裝 [Git for Windows](https://git-scm.com/download/win) 與 uv。請參閱 [Windows 安裝說明](docs/windows.md) 與上游 [install.ps1](install.ps1) 指令碼。
 
     uv tool install --python 3.12 freehand-ai
 
-## Web · uv
+## 網頁版（uv）
 
     uv run freehand web
 
-This project includes AI-generated content. Third-party attribution requirements may apply.
+## 來源與授權
 
-[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](THIRD_PARTY_NOTICES.md#microsoft-freehand) · [MIT-0 / 0BSD](LICENSE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+本專案含 AI 產生的內容，另須留意第三方署名要求。原始 FreeHand 由 Microsoft 開發。
+
+[Microsoft FreeHand](https://github.com/microsoft/FreeHand) · [MIT](THIRD_PARTY_NOTICES.md#microsoft-freehand) · [MIT-0 / 0BSD](LICENSE.md) · [第三方授權聲明](THIRD_PARTY_NOTICES.md)

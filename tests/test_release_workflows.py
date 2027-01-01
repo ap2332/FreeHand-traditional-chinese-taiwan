@@ -87,7 +87,7 @@ def test_desktop_build_node_requirement_matches_the_toolchain_and_docs():
         source = (WORKFLOWS / workflow).read_text()
         assert re.search(r"node-version: [\"']22[\"']", source)
         assert not re.search(r"node-version: [\"']20[\"']", source)
-    for name in ("README.md", "README.zh-CN.md", "desktop/README.md"):
+    for name in ("README.md", "desktop/README.md"):
         source = (ROOT / name).read_text(encoding="utf-8")
         assert "Node 22.12" in source
         assert "coming soon" not in source and "Linux" in source and "Windows" in source and "x64" in source
@@ -267,11 +267,11 @@ def test_cross_platform_smoke_uses_an_isolated_home():
 
 
 def test_every_install_guide_names_the_first_release_with_windows_support():
-    for suffix in ("", ".zh-CN", ".es", ".fr", ".ko", ".ja"):
-        readme = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8")
-        assert "docs/windows.md" in readme and "install.ps1" in readme, suffix
-        assert "0.2.0" in readme and "0.1.6" not in readme and "Git for Windows" in readme, suffix
-        assert "uv tool install --python 3.12 freehand-ai" in readme, suffix
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert not list(ROOT.glob("README.*.md"))
+    assert "docs/windows.md" in readme and "install.ps1" in readme
+    assert "0.2.0" in readme and "0.1.6" not in readme and "Git for Windows" in readme
+    assert "uv tool install --python 3.12 freehand-ai" in readme
 
 
 def test_linux_bundle_starts_on_debian_12_before_packaging():

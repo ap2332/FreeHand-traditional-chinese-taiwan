@@ -115,7 +115,7 @@ def test_web_serves_the_same_brand_assets_that_ship_on_disk():
 def test_taiwan_fork_readme_identifies_its_own_brand_and_upstream():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert readme.startswith("# FreeHand · 繁體中文（台灣）\n")
-    assert "unofficial" in readme and "https://github.com/microsoft/FreeHand" in readme
+    assert "非官方" in readme and "https://github.com/microsoft/FreeHand" in readme
     assert "THIRD_PARTY_NOTICES.md#microsoft-freehand" in readme
     # Preserve the original assets even though this fork uses a separate README design.
     for name in ("readme-header-light.svg", "readme-header-dark.svg", "readme-header-benchmarks.png"):
@@ -129,5 +129,5 @@ def test_taiwan_readme_distinguishes_installer_and_interface_overlay():
     base = f"https://github.com/ap2332/FreeHand-traditional-chinese-taiwan/releases/download/zh-tw-hotfix-v{__version__}.1/"
     for suffix in ("-windows-x64-setup.exe", "-windows-x64-portable.zip", ".zip"):
         assert base + f"FreeHand-zh-TW-{__version__}{suffix}" in readme
-    assert "The interface patch below is optional for the official preview." in readme
-    assert "Use this package only with FreeHand" in readme
+    assert "下列介面更新包是官方預覽版的選用修補程式。" in readme
+    assert "此更新包僅相容 FreeHand" in readme
